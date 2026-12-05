@@ -1,1 +1,351 @@
 
+:root {
+    --green: #176b58;
+    --dark: #123e35;
+    --light: #e5f2e9;
+    --background: #f3f7f3;
+    --text: #173d35;
+    --muted: #617c72;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 26px 5%;
+}
+
+header h1 {
+    margin: 5px 0;
+    font-size: 32px;
+}
+
+header small {
+    letter-spacing: 3px;
+    color: #a8d9c7;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 5% 18px;
+    background: var(--dark);
+}
+
+nav button {
+    background: #ffffff18;
+}
+
+nav button.active {
+    background: #d6eee2;
+    color: var(--dark);
+}
+
+main {
+    max-width: 1280px;
+    min-height: 70vh;
+    margin: auto;
+    padding: 24px;
+}
+
+button, input, select {
+    font: inherit;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #c5d9d0;
+}
+
+button {
+    background: var(--green);
+    color: white;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #258a70;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+input, select {
+    background: white;
+    color: var(--text);
+    max-width: 100%;
+}
+
+a {
+    color: var(--green);
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    background: #e5eee8;
+}
+
+/* 首頁 */
+
+.hero {
+    background: linear-gradient(120deg, #124a40, #398b91);
+    color: white;
+    padding: 65px 35px;
+    border-radius: 22px;
+    margin-bottom: 25px;
+}
+
+.hero h2 {
+    font-size: 40px;
+    line-height: 1.4;
+    margin: 10px 0;
+}
+
+.hero p {
+    color: #e2f4ec;
+}
+
+.hero button {
+    background: white;
+    color: var(--dark);
+    font-weight: bold;
+}
+
+/* 卡片 */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 12px 0;
+    box-shadow: 0 3px 15px #163e3510;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat h2 {
+    font-size: 36px;
+    color: var(--green);
+    margin: 0;
+}
+
+.tile {
+    overflow: hidden;
+    padding: 0;
+    transition: transform 0.2s;
+}
+
+.tile:hover {
+    transform: translateY(-4px);
+}
+
+.tile-cover {
+    height: 135px;
+    background: linear-gradient(120deg, #c5e3d2, #a0cfd8);
+    display: grid;
+    place-items: center;
+    font-size: 52px;
+}
+
+.inside {
+    padding: 18px;
+}
+
+.tag {
+    display: inline-block;
+    color: var(--green);
+    background: #e1f1e8;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.result {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+    background: var(--light);
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+/* 真實地圖 */
+
+#map {
+    height: 600px;
+    width: 100%;
+    background: #dcece8;
+    border-radius: 16px;
+    border: 1px solid #c5d9d0;
+    overflow: hidden;
+}
+
+.map-legend {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+.leaflet-popup-content h3 {
+    color: #176b58;
+}
+
+.leaflet-popup-content button {
+    font-size: 13px;
+    margin: 3px 0;
+}
+
+/* 演算法及統計 */
+
+svg {
+    max-width: 100%;
+}
+
+.bar-track {
+    width: 100%;
+    height: 24px;
+    background: #e9efeb;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 24px;
+    background: linear-gradient(90deg, #176b58, #6bb99c);
+    border-radius: 6px;
+    transition: width 0.4s;
+}
+
+details {
+    padding: 12px;
+    margin: 8px 0;
+    background: #edf5ef;
+    border-radius: 8px;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.node {
+    display: inline-block;
+    background: #dceee4;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: 1px solid #90bba7;
+}
+
+/* 闖關遊戲 */
+
+.progress {
+    background: #e5eee8;
+    height: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: #258a70;
+    height: 100%;
+}
+
+.correct {
+    color: #176b58;
+    font-weight: bold;
+}
+
+.wrong {
+    color: #b33c3c;
+    font-weight: bold;
+}
+
+.empty {
+    color: var(--muted);
+    padding: 20px;
+}
+
+/* 手機版 */
+
+@media (max-width: 650px) {
+    main {
+        padding: 15px;
+    }
+
+    .hero {
+        padding: 35px 20px;
+    }
+
+    .hero h2 {
+        font-size: 28px;
+    }
+
+    #map {
+        height: 450px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    nav button {
+        font-size: 13px;
+    }
+}
+
