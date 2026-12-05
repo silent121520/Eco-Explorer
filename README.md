@@ -1,5 +1,5 @@
 
-# 🌿 Eco Explorer 2.1
+# 🌿 Eco Explorer 
 
 ## 東部海岸生態探索平台
 
