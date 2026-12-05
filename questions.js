@@ -1,1 +1,0 @@
-const questions=species.slice(0,20).map((s,i)=>({q:s[2]+'，這是哪種生物？',options:[s[0],species[(i+7)%species.length][0],species[(i+13)%species.length][0]].sort((a,b)=>a.localeCompare(b,'zh-Hant')),answer:s[0]}));
