@@ -307,3 +307,151 @@ function hashSearch(key) {
         steps: ["Map.get(" + key + ")"]
     };
 }
+
+// ========================
+// Sorting 排序視覺化
+// ========================
+
+function createSortFrames(values, method, direction) {
+
+    const a = [...values];
+    const frames = [];
+
+    let comparisons = 0;
+    let moves = 0;
+
+    function compare(a, b) {
+        return direction === "asc"
+            ? a.lat - b.lat
+            : b.lat - a.lat;
+    }
+
+    function record(active, message, done = false) {
+
+        frames.push({
+            data: [...a],
+            active: [...active],
+            comparisons,
+            moves,
+            message,
+            done
+        });
+    }
+
+    record([], "目前為原始景點順序，尚未開始排序。");
+
+    // Bubble Sort 氣泡排序法
+
+    if (method === "bubble") {
+
+        for (let i = 0; i < a.length - 1; i++) {
+
+            let swapped = false;
+
+            for (let j = 0; j < a.length - i - 1; j++) {
+
+                comparisons++;
+
+                record(
+                    [j, j + 1],
+                    "比較 " + a[j].name +
+                    "（" + a[j].lat + "°）與 " +
+                    a[j + 1].name +
+                    "（" + a[j + 1].lat + "°）"
+                );
+
+                if (compare(a[j], a[j + 1]) > 0) {
+
+                    [a[j], a[j + 1]] =
+                    [a[j + 1], a[j]];
+
+                    moves++;
+                    swapped = true;
+
+                    record(
+                        [j, j + 1],
+                        "順序錯誤，交換兩個景點的位置。"
+                    );
+
+                } else {
+
+                    record(
+                        [j, j + 1],
+                        "目前順序正確，不需要交換。"
+                    );
+                }
+            }
+
+            record([], "完成第 " + (i + 1) + " 輪比較。");
+
+            if (!swapped) break;
+        }
+
+    } else {
+
+        // Insertion Sort 插入排序法
+
+        for (let i = 1; i < a.length; i++) {
+
+            const key = a[i];
+
+            let j = i - 1;
+
+            record(
+                [i],
+                "取出 " + key.name +
+                "，尋找適合的插入位置。"
+            );
+
+            while (j >= 0) {
+
+                comparisons++;
+
+                record(
+                    [j, j + 1],
+                    "比較 " + a[j].name +
+                    " 與待插入的 " + key.name
+                );
+
+                if (compare(a[j], key) <= 0) {
+                    break;
+                }
+
+                // 將較大的資料向右移動
+                // 同時保留待插入景點的視覺位置
+
+                a[j + 1] = a[j];
+                a[j] = key;
+
+                moves++;
+
+                record(
+                    [j, j + 1],
+                    "將 " + a[j + 1].name +
+                    " 向右移動，為 " +
+                    key.name + " 騰出位置。"
+                );
+
+                j--;
+            }
+
+            a[j + 1] = key;
+
+            record(
+                [j + 1],
+                key.name + " 已插入正確位置。"
+            );
+        }
+    }
+
+    record(
+        [],
+        direction === "asc"
+            ? "排序完成！景點已由南到北排列。"
+            : "排序完成！景點已由北到南排列。",
+        true
+    );
+
+    return frames;
+}
+
