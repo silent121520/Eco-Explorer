@@ -2004,3 +2004,343 @@ function mountSortLab() {
 
     shuffleSortLab();
 }
+
+// ==========================
+// 新版生物圖鑑功能
+// ==========================
+
+let ecoCategory = "全部";
+
+let ecoCollected = new Set();
+
+try {
+
+    ecoCollected = new Set(
+        JSON.parse(
+            localStorage.getItem("ecoCollected") || "[]"
+        )
+    );
+
+} catch (e) {
+
+    ecoCollected = new Set();
+
+}
+
+
+// 建立新版圖鑑頁面
+
+function ecoGuide() {
+
+    const categories = [
+        "全部",
+        ...new Set(
+            ecoSpecies.map(s => s.category)
+        )
+    ];
+
+    ecoCategory = "全部";
+
+    main.innerHTML = `
+
+        <div class="eco-guide">
+
+            <div class="eco-guide-banner">
+
+                <h1>🌿 東部生態圖鑑</h1>
+
+                <p>
+                    認識東部的自然生態，
+                    發現不同生物的生活秘密。
+                </p>
+
+                <p>
+                    共 ${ecoSpecies.length} 筆生態圖鑑
+                </p>
+
+            </div>
+
+            <div class="eco-collection">
+
+                <h3>🏆 我的圖鑑蒐集進度</h3>
+
+                <div id="ecoProgress"></div>
+
+            </div>
+
+            <input
+                id="ecoSearch"
+                class="eco-search"
+                placeholder="🔍 搜尋生物名稱、棲息環境..."
+                oninput="renderEcoSpecies()"
+            >
+
+            <div class="eco-categories">
+
+                ${categories.map(c => `
+
+                    <button
+                        data-category="${c}"
+                        onclick="changeEcoCategory('${c}')"
+                    >
+
+                        ${c}
+
+                    </button>
+
+                `).join("")}
+
+                <button
+                    data-category="已蒐集"
+                    onclick="changeEcoCategory('已蒐集')"
+                >
+                    ⭐ 已蒐集
+                </button>
+
+            </div>
+
+            <p id="ecoCount"></p>
+
+            <div id="ecoSpeciesGrid"
+                 class="eco-species-grid">
+            </div>
+
+            <div class="eco-note">
+
+                <h3>🌱 生態觀察守則</h3>
+
+                <p>不捕捉、不餵食、不干擾野生動物。</p>
+
+                <p>觀察潮間帶時，應注意潮汐及海浪。</p>
+
+                <p>圖鑑內容為生態教育資料，不代表每個景點都能觀察到這些生物。</p>
+
+            </div>
+
+        </div>
+
+    `;
+
+    renderEcoSpecies();
+}
+
+
+// 切換生物分類
+
+function changeEcoCategory(category) {
+
+    ecoCategory = category;
+
+    renderEcoSpecies();
+}
+
+
+// 顯示圖鑑資料
+
+function renderEcoSpecies() {
+
+    const grid = document.getElementById(
+        "ecoSpeciesGrid"
+    );
+
+    if (!grid) return;
+
+    const keyword = document.getElementById(
+        "ecoSearch"
+    ).value.trim().toLowerCase();
+
+    const filtered = ecoSpecies.filter(s => {
+
+        const categoryMatch =
+            ecoCategory === "全部" ||
+            s.category === ecoCategory ||
+            (
+                ecoCategory === "已蒐集" &&
+                ecoCollected.has(s.name)
+            );
+
+        const searchText = [
+
+            s.name,
+            s.english,
+            s.category,
+            s.habitat,
+            s.description,
+            s.fact
+
+        ].join(" ").toLowerCase();
+
+        return categoryMatch &&
+            searchText.includes(keyword);
+
+    });
+
+    document.querySelectorAll(
+        ".eco-categories button"
+    ).forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.category === ecoCategory
+        );
+
+    });
+
+    document.getElementById(
+        "ecoCount"
+    ).textContent =
+        "目前顯示 " + filtered.length + " 筆生物資料";
+
+    grid.innerHTML = filtered.map(s => `
+
+        <article class="eco-species-card">
+
+            <div class="eco-species-cover">
+
+                <span>${s.emoji}</span>
+
+            </div>
+
+            <div class="eco-species-content">
+
+                <span class="eco-tag">
+                    ${s.category}
+                </span>
+
+                <h2>${s.name}</h2>
+
+                <p class="eco-english">
+                    ${s.english}
+                </p>
+
+                <p>
+                    <strong>棲息環境：</strong>
+                    ${s.habitat}
+                </p>
+
+                <p>
+                    <strong>生物特色：</strong>
+                    ${s.description}
+                </p>
+
+                <div class="eco-fact">
+
+                    <strong>💡 生態冷知識</strong>
+
+                    <p>${s.fact}</p>
+
+                </div>
+
+                <div class="eco-species-buttons">
+
+                    <a
+                        href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(s.english)}&title=Special:MediaSearch&type=image"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+
+                        📷 查看生物照片
+
+                    </a>
+
+                    <button
+                        onclick="toggleEcoCollected(${s.id})"
+                        class="${ecoCollected.has(s.name)
+                            ? "eco-collected"
+                            : ""}"
+                    >
+
+                        ${ecoCollected.has(s.name)
+                            ? "✓ 已蒐集"
+                            : "＋ 蒐集圖鑑"}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    `).join("") || `
+
+        <div class="eco-empty">
+            找不到符合條件的生物。
+        </div>
+
+    `;
+
+    updateEcoProgress();
+}
+
+
+// 蒐集或取消蒐集圖鑑
+
+function toggleEcoCollected(id) {
+
+    const name = ecoSpecies[id].name;
+
+    if (ecoCollected.has(name)) {
+
+        ecoCollected.delete(name);
+
+    } else {
+
+        ecoCollected.add(name);
+    }
+
+    try {
+
+        localStorage.setItem(
+            "ecoCollected",
+            JSON.stringify([...ecoCollected])
+        );
+
+    } catch (e) {
+
+        console.warn("無法儲存圖鑑紀錄");
+    }
+
+    renderEcoSpecies();
+}
+
+
+// 更新蒐集進度
+
+function updateEcoProgress() {
+
+    const total = ecoSpecies.length;
+
+    const count = ecoSpecies.filter(
+        s => ecoCollected.has(s.name)
+    ).length;
+
+    const percent = Math.round(
+        count / total * 100
+    );
+
+    document.getElementById(
+        "ecoProgress"
+    ).innerHTML = `
+
+        <div class="eco-progress-text">
+
+            <strong>${count} / ${total} 筆</strong>
+
+            <strong>${percent}%</strong>
+
+        </div>
+
+        <div class="eco-progress-bar">
+
+            <div style="width:${percent}%"></div>
+
+        </div>
+
+        <p>
+            還有 ${total - count} 筆圖鑑等待蒐集！
+        </p>
+
+    `;
+}
+
