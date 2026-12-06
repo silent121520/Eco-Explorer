@@ -53,7 +53,7 @@ function showMap() {
 
         <div class="card">
             <h3>地圖使用說明</h3>
-            <p>拖曳、放大縮小，或使用右上角切換底圖。</p>
+            <p>可拖曳地圖、放大縮小，點擊彩色標記查看景點介紹。</p>
             <p class="muted">景點座標為近似教學資料。</p>
 
             <details>
@@ -92,82 +92,72 @@ function showMap() {
         scrollWheelZoom: true
     }).setView([23.45, 121.4], 8);
 
-    const attribution =
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ' +
-        '&copy; <a href="https://carto.com/attributions">CARTO</a>';
+   
+// ==========================
+// OpenStreetMap 真實地圖
+// 不需要 API Key
+// ==========================
 
-    // 彩色地圖
+const osm = L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 
-    const voyager = L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        {
-            attribution,
-            subdomains: "abcd",
-            maxZoom: 19
-        }
-    );
+        maxZoom: 19
+    }
+);
 
-    // 淺色地圖
 
-    const light = L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        {
-            attribution,
-            subdomains: "abcd",
-            maxZoom: 19
-        }
-    );
+// 地圖載入狀態
 
-    // 深色地圖
+let tileFailed = false;
 
-    const dark = L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        {
-            attribution,
-            subdomains: "abcd",
-            maxZoom: 19
-        }
-    );
+osm.on("loading", () => {
 
-    [voyager, light, dark].forEach(layer => {
+    tileFailed = false;
 
-        let failed = false;
+    if ($("mapStatus")) {
 
-        layer.on("loading", () => {
-            failed = false;
+        $("mapStatus").textContent =
+            "地圖載入中...";
 
-            if ($("mapStatus")) {
-                $("mapStatus").textContent = "地圖載入中...";
-            }
-        });
+    }
 
-        layer.on("tileerror", () => {
-            failed = true;
+});
 
-            if ($("mapStatus")) {
-                $("mapStatus").textContent =
-                    "部分底圖載入失敗，請確認網路或切換底圖。";
-            }
-        });
 
-        layer.on("load", () => {
+osm.on("tileerror", () => {
 
-            if ($("mapStatus")) {
-                $("mapStatus").textContent = failed
-                    ? "部分圖磚載入失敗"
-                    : "地圖載入完成";
-            }
-        });
-    });
+    tileFailed = true;
 
-    voyager.addTo(map);
+    if ($("mapStatus")) {
 
-    L.control.layers({
-        "彩色地圖": voyager,
-        "淺色地圖": light,
-        "深色地圖": dark
-    }).addTo(map);
+        $("mapStatus").textContent =
+            "部分地圖載入失敗，請確認網路連線。";
 
+    }
+
+});
+
+
+osm.on("load", () => {
+
+    if ($("mapStatus")) {
+
+        $("mapStatus").textContent =
+            tileFailed
+            ? "部分地圖載入失敗"
+            : "地圖載入完成";
+
+    }
+
+});
+
+
+// 將底圖加入地圖
+
+osm.addTo(map);
     L.control.scale({
         metric: true,
         imperial: false
