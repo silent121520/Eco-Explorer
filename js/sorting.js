@@ -417,24 +417,9 @@ function sortingPage() {
                     交換兩個元素計為兩次主陣列寫入，
                     不包含動畫快照與輔助陣列。
                 </p>
-
-            </div>
-
-
             <div class="sl-card">
 
-                <h2>04　演算法原理與程式碼</h2>
-
-                <div id="slTeaching"></div>
-
-                <div id="slCode" class="sl-code"></div>
-
-            </div>
-
-
-            <div class="sl-card">
-
-                <h2>05　最終排序結果</h2>
+                <h2>04　最終排序結果</h2>
 
                 <div id="slResult">
                     完成排序後將顯示結果。
@@ -1076,75 +1061,12 @@ function sortDraw() {
             sortLab.step /
             Math.max(1, sortLab.frames.length - 1) * 100
         ) + "%";
-
-
-    // 演算法原理
-
-    const info = sortInfo[sortLab.method];
-
-    $("slTeaching").innerHTML = `
-
-        <h3>${info.name}</h3>
-
-        <p>${info.description}</p>
-
-        <div class="sl-complexity">
-
-            <div>
-                <small>最佳情況</small>
-                <strong>${info.best}</strong>
-            </div>
-
-            <div>
-                <small>平均情況</small>
-                <strong>${info.average}</strong>
-            </div>
-
-            <div>
-                <small>最差情況</small>
-                <strong>${info.worst}</strong>
-            </div>
-
-        </div>
-
-        <p class="sl-note">
-            以下為教學用虛擬程式碼，
-            橘色表示目前對應的執行步驟。
-        </p>
-    `;
-
-
-    // 程式碼同步顯示
-
-    $("slCode").innerHTML = info.code.map((line, index) => `
-
-        <div class="sl-code-line
-                    ${frame.line === index ? "current" : ""}">
-
-            <span>${index + 1}</span>
-
-            <code>${line
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")}</code>
-
-        </div>
-
-    `).join("");
-
-
     // 最終排序結果
-
     if (frame.done) {
-
         $("slResult").innerHTML = `
-
             <h3>🎉 排序完成</h3>
-
             ${frame.data.map((item, index) => `
-
                 <div class="sl-result-row">
-
                     <strong class="sl-rank">
                         ${index + 1}
                     </strong>
@@ -1187,12 +1109,6 @@ function sortDraw() {
             '<p class="sl-note">完成排序後將顯示完整結果。</p>';
     }
 }
-
-
-// ====================================
-// 動畫控制
-// ====================================
-
 function sortChangeView(view) {
 
     sortLab.view = view;
