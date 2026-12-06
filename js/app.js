@@ -661,72 +661,325 @@ function routePage() {
 // Graph 視覺化
 // ========================
 
-function draw(order, path = []) {
+
+function draw(order = [], path = []) {
 
     if (!$("graph")) return;
 
-    const xy = s => [
-        50 + (s.lon - 120.9) * 430,
-        40 + (24.25 - s.lat) * 380
-    ];
+    // 圖形大小
+    const width = 1000;
+    const height = Math.max(1000, spots.length * 65);
 
+    // 計算景點經緯度範圍
+    const minLon = Math.min(...spots.map(s => s.lon));
+    const maxLon = Math.max(...spots.map(s => s.lon));
+
+    const minLat = Math.min(...spots.map(s => s.lat));
+    const maxLat = Math.max(...spots.map(s => s.lat));
+
+    // 儲存每個節點的位置
+    const positions = new Map();
+
+    // 依照經緯度建立初始位置
+    spots.forEach(s => {
+
+        const x = 130 +
+            (s.lon - minLon) /
+            (maxLon - minLon || 1) *
+            (width - 260);
+
+        const y = 60 +
+            (maxLat - s.lat) /
+            (maxLat - minLat || 1) *
+            (height - 150);
+
+        positions.set(s.id, { x, y });
+
+    });
+
+
+    // 自動分散過於接近的節點
+    const minXGap = 160;
+    const minYGap = 65;
+
+    for (let round = 0; round < 200; round++) {
+
+        let moved = false;
+
+        for (let i = 0; i < spots.length; i++) {
+
+            for (let j = i + 1; j < spots.length; j++) {
+
+                const a = positions.get(spots[i].id);
+                const b = positions.get(spots[j].id);
+
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+
+                if (
+                    Math.abs(dx) < minXGap &&
+                    Math.abs(dy) < minYGap
+                ) {
+
+                    const push =
+                        (minYGap - Math.abs(dy)) / 2 + 1;
+
+                    const direction = dy >= 0 ? 1 : -1;
+
+                    a.y -= push * direction;
+                    b.y += push * direction;
+
+                    moved = true;
+                }
+            }
+        }
+
+        if (!moved) break;
+    }
+
+
+    // 最後檢查，避免文字仍然重疊
+    const arranged = [...positions.values()]
+        .sort((a, b) => a.y - b.y);
+
+    for (let i = 1; i < arranged.length; i++) {
+
+        if (arranged[i].y - arranged[i - 1].y < minYGap) {
+
+            arranged[i].y =
+                arranged[i - 1].y + minYGap;
+        }
+    }
+
+
+    // 自動調整 SVG 顯示範圍
+    const top = Math.min(
+        0,
+        ...arranged.map(p => p.y - 40)
+    );
+
+    const bottom = Math.max(
+        height,
+        ...arranged.map(p => p.y + 65)
+    );
+
+    const graphHeight = bottom - top;
+
+
+    // 取得景點位置
+    const xy = id => {
+
+        const p = positions.get(id);
+
+        return [p.x, p.y];
+    };
+
+
+    // 繪製 Graph
     $("graph").innerHTML = `
-        <svg viewBox="0 0 550 670"
-             style="width:100%;max-height:670px">
 
-            ${edges.map(([a, b]) => {
+        <div style="
+            width:100%;
+            max-height:850px;
+            overflow:auto;
+            background:#f5faf7;
+            border:1px solid #cde0d5;
+            border-radius:12px;
+        ">
 
-                const [x, y] = xy(spots[a]);
-                const [u, v] = xy(spots[b]);
+            <svg
+                viewBox="0 ${top} ${width} ${graphHeight}"
+                style="
+                    display:block;
+                    width:100%;
+                    min-width:800px;
+                    height:auto;
+                "
+            >
 
-                return `
-                    <line x1="${x}" y1="${y}"
-                          x2="${u}" y2="${v}"
-                          stroke="#b5cfc2"
-                          stroke-width="1.5"/>
-                `;
+                <!-- 一般 Graph 邊線 -->
 
-            }).join("")}
+                ${edges.map(([a, b]) => {
 
-            ${path.slice(1).map((b, i) => {
+                    const [x, y] = xy(a);
+                    const [u, v] = xy(b);
 
-                const [x, y] = xy(spots[path[i]]);
-                const [u, v] = xy(spots[b]);
+                    return `
+                        <line
+                            x1="${x}"
+                            y1="${y}"
+                            x2="${u}"
+                            y2="${v}"
+                            stroke="#b5cfc2"
+                            stroke-width="1.8"
+                            opacity="0.7"
+                        />
+                    `;
 
-                return `
-                    <line x1="${x}" y1="${y}"
-                          x2="${u}" y2="${v}"
-                          stroke="#e74c3c"
-                          stroke-width="5"/>
-                `;
+                }).join("")}
 
-            }).join("")}
 
-            ${spots.map(s => {
+                <!-- 演算法結果路徑 -->
 
-                const [x, y] = xy(s);
+                ${path.slice(1).map((b, i) => {
 
-                return `
-                    <circle cx="${x}" cy="${y}" r="7"
-                            stroke="white"
-                            fill="${order.includes(s.id)
-                                ? "#e49a46" : "#176b58"}">
+                    const [x, y] = xy(path[i]);
+                    const [u, v] = xy(b);
 
-                        <title>${s.name}</title>
+                    return `
+                        <line
+                            x1="${x}"
+                            y1="${y}"
+                            x2="${u}"
+                            y2="${v}"
+                            stroke="#e74c3c"
+                            stroke-width="5"
+                            stroke-linecap="round"
+                        />
+                    `;
 
-                    </circle>
+                }).join("")}
 
-                    <text x="${x + 10}" y="${y + 3}"
-                          font-size="9" fill="#173d35">
-                        ${s.name}
-                    </text>
-                `;
 
-            }).join("")}
+                <!-- 景點節點 -->
 
-        </svg>
+                ${spots.map((s, index) => {
+
+                    const [x, y] = xy(s.id);
+
+                    const visited =
+                        order.includes(s.id);
+
+                    const inPath =
+                        path.includes(s.id);
+
+                    const color = inPath
+                        ? "#e74c3c"
+                        : visited
+                            ? "#e49a46"
+                            : "#176b58";
+
+                    const labelWidth = Math.max(
+                        85,
+                        s.name.length * 15 + 24
+                    );
+
+                    return `
+
+                        <g>
+
+                            <title>${s.name}</title>
+
+                            <!-- 節點圓形 -->
+
+                            <circle
+                                cx="${x}"
+                                cy="${y}"
+                                r="13"
+                                fill="${color}"
+                                stroke="white"
+                                stroke-width="2.5"
+                            />
+
+
+                            <!-- 節點編號 -->
+
+                            <text
+                                x="${x}"
+                                y="${y + 4}"
+                                text-anchor="middle"
+                                font-size="11"
+                                font-weight="bold"
+                                fill="white"
+                            >
+                                ${index + 1}
+                            </text>
+
+
+                            <!-- 景點名稱背景 -->
+
+                            <rect
+                                x="${x - labelWidth / 2}"
+                                y="${y + 18}"
+                                width="${labelWidth}"
+                                height="26"
+                                rx="6"
+                                fill="#ffffff"
+                                stroke="#c6dcd0"
+                                stroke-width="1"
+                            />
+
+
+                            <!-- 景點名稱 -->
+
+                            <text
+                                x="${x}"
+                                y="${y + 36}"
+                                text-anchor="middle"
+                                font-size="14"
+                                font-weight="500"
+                                fill="#173d35"
+                            >
+                                ${s.name}
+                            </text>
+
+                        </g>
+
+                    `;
+
+                }).join("")}
+
+            </svg>
+
+        </div>
+
+
+        <!-- 圖例 -->
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:20px;
+            margin-top:15px;
+            font-size:14px;
+        ">
+
+            <span>
+                <span style="color:#176b58">●</span>
+                未探索景點
+            </span>
+
+            <span>
+                <span style="color:#e49a46">●</span>
+                已探索景點
+            </span>
+
+            <span>
+                <span style="color:#e74c3c">●</span>
+                結果路徑節點
+            </span>
+
+            <span>
+                <span style="color:#e74c3c">━</span>
+                演算法結果路徑
+            </span>
+
+        </div>
+
+        <p style="
+            text-align:center;
+            color:#6b8075;
+            font-size:13px;
+            margin-top:12px;
+        ">
+            可上下、左右捲動查看完整圖形。
+            節點位置經過排版調整，並非實際道路導航。
+        </p>
+
     `;
 }
+
 
 // ========================
 // 動態搜尋
