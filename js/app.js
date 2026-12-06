@@ -1098,10 +1098,16 @@ ${completedQueue.map((id, index) => `
 // 統計與排序
 // ========================
 
+
 function stats() {
 
     main.innerHTML = `
-        <h2>📊 資料結構與演算法實驗室</h2>
+        <h2>📊 東部生態資料統計與搜尋分析</h2>
+
+        <p>
+            透過資料統計、Tree 分類樹及搜尋演算法，
+            了解東部海岸的生態與景點資料。
+        </p>
 
         <div class="grid">
 
@@ -1111,7 +1117,7 @@ function stats() {
             </div>
 
             <div class="card stat">
-               <h2>${ecoSpecies.length}</h2>
+                <h2>${ecoSpecies.length}</h2>
                 生物數量
             </div>
 
@@ -1127,9 +1133,10 @@ function stats() {
 
         </div>
 
+
         <div class="card">
 
-            <h3>互動資料統計</h3>
+            <h3>📈 互動資料統計</h3>
 
             <select id="chartType" onchange="chart()">
                 ${opts(["生物分類", "景點類型", "地區"])}
@@ -1139,43 +1146,22 @@ function stats() {
 
         </div>
 
+
         <div class="card">
 
-            <h3>Tree 生物分類樹</h3>
+            <h3>🌳 Tree 生物分類樹</h3>
 
             ${renderTree(speciesTree)}
 
         </div>
 
-        <div class="card">
-
-            <h3>Sorting 排序演算法</h3>
-
-            <div class="tools">
-
-                <button onclick="sort('bubble')">
-                    Bubble Sort
-                </button>
-
-                <button onclick="sort('insertion')">
-                    Insertion Sort
-                </button>
-
-                <button onclick="compareSort()">
-                    比較兩種排序
-                </button>
-
-            </div>
-
-            <div class="result" id="sorted">等待排序</div>
-
-        </div>
 
         <div class="card">
 
-            <h3>Searching 搜尋演算法</h3>
+            <h3>🔍 Searching 搜尋演算法</h3>
 
-            <input id="key" placeholder="輸入完整景點名稱">
+            <input id="key"
+                   placeholder="輸入完整景點名稱">
 
             <div class="tools">
 
@@ -1193,7 +1179,9 @@ function stats() {
 
             </div>
 
-            <div class="result" id="found">等待搜尋</div>
+            <div class="result" id="found">
+                等待搜尋
+            </div>
 
         </div>
     `;
@@ -1310,7 +1298,7 @@ function search(kind) {
 // ========================
 
 function render() {
-
+    sortPause();
     renderNav();
 
     switch (page) {
@@ -1345,7 +1333,10 @@ function render() {
 
         case 7:
     stats();
-    mountSortLab();
+    break;
+
+case 8:
+    sortingPage();
     break;
     }
 }
