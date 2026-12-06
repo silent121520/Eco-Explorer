@@ -677,3 +677,285 @@ summary {
 .result pre * {
     white-space: pre-wrap !important;
 }
+
+/* ==========================
+   新版生物圖鑑專用樣式
+   ========================== */
+
+.eco-guide {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #173e35;
+    white-space: normal;
+}
+
+.eco-guide * {
+    box-sizing: border-box;
+    white-space: normal !important;
+}
+
+.eco-guide p {
+    margin: 8px 0 !important;
+    padding: 0 !important;
+    line-height: 1.7 !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+.eco-guide h1,
+.eco-guide h2,
+.eco-guide h3 {
+    margin: 8px 0;
+    line-height: 1.4;
+}
+
+/* 圖鑑首頁標題 */
+
+.eco-guide-banner {
+    background: linear-gradient(
+        135deg,
+        #123e35,
+        #27846b
+    );
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+}
+
+.eco-guide-banner h1 {
+    color: white;
+    font-size: 30px;
+}
+
+/* 蒐集進度 */
+
+.eco-collection {
+    background: white;
+    border: 1px solid #dce8df;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.eco-progress-text {
+    display: flex;
+    justify-content: space-between;
+    margin: 12px 0;
+    color: #176b58;
+}
+
+.eco-progress-bar {
+    height: 12px;
+    background: #dce8df;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.eco-progress-bar > div {
+    height: 100%;
+    background: #176b58;
+    transition: width 0.3s;
+}
+
+/* 搜尋框 */
+
+.eco-search {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1px solid #c5d9ce;
+    border-radius: 12px;
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+/* 分類按鈕 */
+
+.eco-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.eco-categories button {
+    background: #e5f2e9;
+    color: #176b58;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.eco-categories button.active {
+    background: #176b58;
+    color: white;
+}
+
+/* 生物圖鑑卡片 */
+
+.eco-species-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.eco-species-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #dce8df;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px
+        rgba(23, 107, 88, 0.06);
+    transition: transform 0.2s;
+}
+
+.eco-species-card:hover {
+    transform: translateY(-4px);
+}
+
+/* 生物封面 */
+
+.eco-species-cover {
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(
+        135deg,
+        #d7ece0,
+        #f0f7f2
+    );
+}
+
+.eco-species-cover span {
+    font-size: 72px;
+    line-height: 1;
+}
+
+/* 生物介紹 */
+
+.eco-species-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    gap: 4px;
+}
+
+.eco-species-content h2 {
+    font-size: 23px;
+    color: #176b58;
+    margin: 5px 0 0;
+}
+
+.eco-tag {
+    align-self: flex-start;
+    background: #e5f2e9;
+    color: #176b58;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+}
+
+.eco-english {
+    color: #71857b;
+    font-size: 13px;
+}
+
+.eco-fact {
+    background: #eaf5ee;
+    padding: 12px;
+    border-radius: 10px;
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.eco-fact strong {
+    color: #176b58;
+}
+
+/* 卡片按鈕 */
+
+.eco-species-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.eco-species-buttons a,
+.eco-species-buttons button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    min-height: 0;
+    height: auto;
+    line-height: 1.5;
+}
+
+.eco-species-buttons a {
+    background: #edf4ef;
+    color: #176b58;
+}
+
+.eco-species-buttons button {
+    background: #176b58;
+    color: white;
+    border: none;
+}
+
+.eco-species-buttons button.eco-collected {
+    background: #d5eadc;
+    color: #176b58;
+}
+
+/* 生態觀察守則 */
+
+.eco-note {
+    background: #e5f2e9;
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 24px;
+}
+
+.eco-empty {
+    text-align: center;
+    padding: 25px;
+    color: #71857b;
+}
+
+/* 手機版 */
+
+@media (max-width: 600px) {
+
+    .eco-species-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eco-guide-banner {
+        padding: 20px;
+    }
+
+    .eco-guide-banner h1 {
+        font-size: 24px;
+    }
+
+    .eco-species-cover {
+        height: 130px;
+    }
+
+}
+
