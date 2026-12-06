@@ -624,324 +624,681 @@ function routePage() {
 // ========================
 
 
+
 function draw(order = [], path = []) {
 
-    if (!$("graph")) return;
+    const graph = $("graph");
 
-    // 圖形大小
+    if (!graph || !spots.length) return;
+
+
+    // =========================
+    // 1. 設定圖形大小
+    // =========================
+
     const width = 1000;
-    const height = Math.max(1000, spots.length * 65);
+    const height = Math.max(900, spots.length * 55);
 
-    // 計算景點經緯度範圍
     const minLon = Math.min(...spots.map(s => s.lon));
     const maxLon = Math.max(...spots.map(s => s.lon));
 
     const minLat = Math.min(...spots.map(s => s.lat));
     const maxLat = Math.max(...spots.map(s => s.lat));
 
-    // 儲存每個節點的位置
     const positions = new Map();
 
-    // 依照經緯度建立初始位置
+
+    // =========================
+    // 2. 建立景點位置
+    // =========================
+
     spots.forEach(s => {
 
-        const x = 130 +
+        const x = 150 +
             (s.lon - minLon) /
             (maxLon - minLon || 1) *
-            (width - 260);
+            (width - 300);
 
         const y = 60 +
             (maxLat - s.lat) /
             (maxLat - minLat || 1) *
-            (height - 150);
+            (height - 120);
 
         positions.set(s.id, { x, y });
 
     });
 
 
-    // 自動分散過於接近的節點
-    const minXGap = 160;
-    const minYGap = 65;
+    // =========================
+    // 3. 避免節點及文字重疊
+    // =========================
 
-    for (let round = 0; round < 200; round++) {
-
-        let moved = false;
-
-        for (let i = 0; i < spots.length; i++) {
-
-            for (let j = i + 1; j < spots.length; j++) {
-
-                const a = positions.get(spots[i].id);
-                const b = positions.get(spots[j].id);
-
-                const dx = b.x - a.x;
-                const dy = b.y - a.y;
-
-                if (
-                    Math.abs(dx) < minXGap &&
-                    Math.abs(dy) < minYGap
-                ) {
-
-                    const push =
-                        (minYGap - Math.abs(dy)) / 2 + 1;
-
-                    const direction = dy >= 0 ? 1 : -1;
-
-                    a.y -= push * direction;
-                    b.y += push * direction;
-
-                    moved = true;
-                }
-            }
-        }
-
-        if (!moved) break;
-    }
-
-
-    // 最後檢查，避免文字仍然重疊
     const arranged = [...positions.values()]
         .sort((a, b) => a.y - b.y);
 
     for (let i = 1; i < arranged.length; i++) {
 
-        if (arranged[i].y - arranged[i - 1].y < minYGap) {
+        if (arranged[i].y - arranged[i - 1].y < 55) {
 
             arranged[i].y =
-                arranged[i - 1].y + minYGap;
+                arranged[i - 1].y + 55;
+
         }
     }
 
-
-    // 自動調整 SVG 顯示範圍
-    const top = Math.min(
-        0,
-        ...arranged.map(p => p.y - 40)
-    );
-
-    const bottom = Math.max(
+    const graphHeight = Math.max(
         height,
-        ...arranged.map(p => p.y + 65)
+        ...arranged.map(p => p.y + 70)
     );
 
-    const graphHeight = bottom - top;
-
-
-    // 取得景點位置
     const xy = id => {
 
         const p = positions.get(id);
 
         return [p.x, p.y];
+
     };
 
-
-    // 繪製 Graph
-    $("graph").innerHTML = `
-
-        <div style="
-            width:100%;
-            max-height:850px;
-            overflow:auto;
-            background:#f5faf7;
-            border:1px solid #cde0d5;
-            border-radius:12px;
-        ">
-
-            <svg
-                viewBox="0 ${top} ${width} ${graphHeight}"
-                style="
-                    display:block;
-                    width:100%;
-                    min-width:800px;
-                    height:auto;
-                "
-            >
-
-                <!-- 一般 Graph 邊線 -->
-
-                ${edges.map(([a, b]) => {
-
-                    const [x, y] = xy(a);
-                    const [u, v] = xy(b);
-
-                    return `
-                        <line
-                            x1="${x}"
-                            y1="${y}"
-                            x2="${u}"
-                            y2="${v}"
-                            stroke="#b5cfc2"
-                            stroke-width="1.8"
-                            opacity="0.7"
-                        />
-                    `;
-
-                }).join("")}
+    // 避免景點名稱中的特殊符號破壞 SVG
+    const escapeText = value => String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 
 
-                <!-- 演算法結果路徑 -->
+    // =========================
+    // 4. 建立操作介面
+    // =========================
 
-                ${path.slice(1).map((b, i) => {
+    // 只有第一次進入頁面才建立操作介面。
+    // 動畫播放時不重新建立，保留縮放位置。
 
-                    const [x, y] = xy(path[i]);
-                    const [u, v] = xy(b);
+    if (!graph.querySelector("#routeSvg")) {
 
-                    return `
-                        <line
-                            x1="${x}"
-                            y1="${y}"
-                            x2="${u}"
-                            y2="${v}"
-                            stroke="#e74c3c"
-                            stroke-width="5"
-                            stroke-linecap="round"
-                        />
-                    `;
+        graph.innerHTML = `
 
-                }).join("")}
+            <div style="
+                display:flex;
+                flex-wrap:wrap;
+                align-items:center;
+                gap:8px;
+                margin-bottom:12px;
+            ">
+
+                <button id="routeZoomIn">
+                    ＋ 放大
+                </button>
+
+                <button id="routeZoomOut">
+                    － 縮小
+                </button>
+
+                <button id="routeReset">
+                    ⛶ 完整路網
+                </button>
+
+                <button id="routeToggleNames">
+                    隱藏名稱
+                </button>
+
+                <strong id="routeZoomText"
+                        style="margin-left:auto">
+                    100%
+                </strong>
+
+            </div>
 
 
-                <!-- 景點節點 -->
+            <div style="
+                background:#f3f8f5;
+                border:1px solid #c6dcd0;
+                border-radius:14px;
+                overflow:hidden;
+            ">
 
-                ${spots.map((s, index) => {
+                <svg id="routeSvg"
+                     viewBox="0 0 ${width} ${graphHeight}"
+                     style="
+                         display:block;
+                         width:100%;
+                         height:650px;
+                         cursor:grab;
+                         touch-action:none;
+                         user-select:none;
+                     ">
 
-                    const [x, y] = xy(s.id);
+                    <g id="routeGraphContent"></g>
 
-                    const visited =
-                        order.includes(s.id);
+                </svg>
 
-                    const inPath =
-                        path.includes(s.id);
+            </div>
 
-                    const color = inPath
-                        ? "#e74c3c"
-                        : visited
-                            ? "#e49a46"
-                            : "#176b58";
 
-                    const labelWidth = Math.max(
-                        85,
-                        s.name.length * 15 + 24
+            <div style="
+                display:flex;
+                flex-wrap:wrap;
+                justify-content:center;
+                gap:18px;
+                margin-top:15px;
+                font-size:14px;
+            ">
+
+                <span>
+                    <span style="color:#176b58">●</span>
+                    未探索節點
+                </span>
+
+                <span>
+                    <span style="color:#e49a46">●</span>
+                    已探索節點
+                </span>
+
+                <span>
+                    <span style="color:#e74c3c">●</span>
+                    結果路徑節點
+                </span>
+
+                <span>
+                    <span style="color:#e74c3c">━</span>
+                    結果路徑
+                </span>
+
+            </div>
+
+            <p style="
+                text-align:center;
+                font-size:13px;
+                color:#71857a;
+                margin-top:12px;
+            ">
+                滾輪縮放｜按住滑鼠拖曳｜
+                手機雙指縮放｜點擊節點查看名稱
+                <br>
+                本圖為演算法示意，非實際道路導航。
+            </p>
+
+        `;
+
+
+        // =========================
+        // 5. 縮放及拖曳設定
+        // =========================
+
+        const svg = $("routeSvg");
+
+        let zoom = 1;
+
+        let offsetX = 0;
+        let offsetY = 0;
+
+        let showNames = true;
+
+        const minZoom = 0.5;
+        const maxZoom = 8;
+
+        const pointers = new Map();
+
+
+        // 更新圖形顯示範圍
+
+        function updateView() {
+
+            const w = width / zoom;
+            const h = graphHeight / zoom;
+
+            svg.setAttribute(
+                "viewBox",
+                `${offsetX} ${offsetY} ${w} ${h}`
+            );
+
+            $("routeZoomText").textContent =
+                Math.round(zoom * 100) + "%";
+
+            svg.querySelectorAll(".route-name")
+                .forEach(label => {
+
+                    label.style.display =
+                        showNames && zoom >= 0.8
+                            ? "" : "none";
+
+                });
+
+        }
+
+
+        // 將滑鼠位置轉換成 SVG 座標
+
+        function getPoint(clientX, clientY) {
+
+            const point = svg.createSVGPoint();
+
+            point.x = clientX;
+            point.y = clientY;
+
+            return point.matrixTransform(
+                svg.getScreenCTM().inverse()
+            );
+
+        }
+
+
+        // 執行縮放
+
+        function changeZoom(factor, clientX, clientY) {
+
+            const oldZoom = zoom;
+
+            const newZoom = Math.max(
+                minZoom,
+                Math.min(maxZoom, zoom * factor)
+            );
+
+            const point = getPoint(clientX, clientY);
+
+            const ratio = oldZoom / newZoom;
+
+            offsetX = point.x -
+                (point.x - offsetX) * ratio;
+
+            offsetY = point.y -
+                (point.y - offsetY) * ratio;
+
+            zoom = newZoom;
+
+            updateView();
+
+        }
+
+
+        // 以畫面中心縮放
+
+        function centerZoom(factor) {
+
+            const rect = svg.getBoundingClientRect();
+
+            changeZoom(
+                factor,
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2
+            );
+
+        }
+
+
+        // 放大按鈕
+
+        $("routeZoomIn").onclick = () => {
+
+            centerZoom(1.25);
+
+        };
+
+
+        // 縮小按鈕
+
+        $("routeZoomOut").onclick = () => {
+
+            centerZoom(0.8);
+
+        };
+
+
+        // 恢復完整路網
+
+        $("routeReset").onclick = () => {
+
+            zoom = 1;
+
+            offsetX = 0;
+            offsetY = 0;
+
+            updateView();
+
+        };
+
+
+        // 顯示或隱藏景點名稱
+
+        $("routeToggleNames").onclick = () => {
+
+            showNames = !showNames;
+
+            $("routeToggleNames").textContent =
+                showNames
+                    ? "隱藏名稱"
+                    : "顯示名稱";
+
+            updateView();
+
+        };
+
+
+        // =========================
+        // 6. 滑鼠滾輪縮放
+        // =========================
+
+        svg.addEventListener("wheel", e => {
+
+            e.preventDefault();
+
+            changeZoom(
+                e.deltaY < 0 ? 1.12 : 0.89,
+                e.clientX,
+                e.clientY
+            );
+
+        }, { passive: false });
+
+
+        // =========================
+        // 7. 滑鼠及觸控拖曳
+        // =========================
+
+        svg.addEventListener("pointerdown", e => {
+
+            if (e.pointerType === "mouse" &&
+                e.button !== 0) return;
+
+            pointers.set(e.pointerId, {
+                x: e.clientX,
+                y: e.clientY
+            });
+
+            svg.setPointerCapture(e.pointerId);
+
+            svg.style.cursor = "grabbing";
+
+        });
+
+
+        svg.addEventListener("pointermove", e => {
+
+            if (!pointers.has(e.pointerId)) return;
+
+            const previous = pointers.get(e.pointerId);
+
+            const before = [...pointers.values()];
+
+            pointers.set(e.pointerId, {
+                x: e.clientX,
+                y: e.clientY
+            });
+
+            const after = [...pointers.values()];
+
+
+            // 單指或滑鼠拖曳
+
+            if (pointers.size === 1) {
+
+                const a = getPoint(
+                    previous.x,
+                    previous.y
+                );
+
+                const b = getPoint(
+                    e.clientX,
+                    e.clientY
+                );
+
+                offsetX -= b.x - a.x;
+                offsetY -= b.y - a.y;
+
+                updateView();
+
+            }
+
+
+            // 手機雙指縮放
+
+            else if (pointers.size === 2) {
+
+                const oldDistance = Math.hypot(
+                    before[0].x - before[1].x,
+                    before[0].y - before[1].y
+                );
+
+                const newDistance = Math.hypot(
+                    after[0].x - after[1].x,
+                    after[0].y - after[1].y
+                );
+
+                const oldCenter = getPoint(
+                    (before[0].x + before[1].x) / 2,
+                    (before[0].y + before[1].y) / 2
+                );
+
+                const newCenter = getPoint(
+                    (after[0].x + after[1].x) / 2,
+                    (after[0].y + after[1].y) / 2
+                );
+
+                offsetX -= newCenter.x - oldCenter.x;
+                offsetY -= newCenter.y - oldCenter.y;
+
+                updateView();
+
+                if (oldDistance > 0 &&
+                    newDistance > 0) {
+
+                    changeZoom(
+                        newDistance / oldDistance,
+                        (after[0].x + after[1].x) / 2,
+                        (after[0].y + after[1].y) / 2
                     );
 
-                    return `
+                }
+            }
 
-                        <g>
-
-                            <title>${s.name}</title>
-
-                            <!-- 節點圓形 -->
-
-                            <circle
-                                cx="${x}"
-                                cy="${y}"
-                                r="13"
-                                fill="${color}"
-                                stroke="white"
-                                stroke-width="2.5"
-                            />
+        });
 
 
-                            <!-- 節點編號 -->
+        function stopDragging(e) {
 
-                            <text
-                                x="${x}"
-                                y="${y + 4}"
-                                text-anchor="middle"
-                                font-size="11"
-                                font-weight="bold"
-                                fill="white"
-                            >
-                                ${index + 1}
-                            </text>
+            pointers.delete(e.pointerId);
 
+            if (!pointers.size) {
 
-                            <!-- 景點名稱背景 -->
+                svg.style.cursor = "grab";
 
-                            <rect
-                                x="${x - labelWidth / 2}"
-                                y="${y + 18}"
-                                width="${labelWidth}"
-                                height="26"
-                                rx="6"
-                                fill="#ffffff"
-                                stroke="#c6dcd0"
-                                stroke-width="1"
-                            />
+            }
 
+        }
 
-                            <!-- 景點名稱 -->
+        svg.addEventListener(
+            "pointerup",
+            stopDragging
+        );
 
-                            <text
-                                x="${x}"
-                                y="${y + 36}"
-                                text-anchor="middle"
-                                font-size="14"
-                                font-weight="500"
-                                fill="#173d35"
-                            >
-                                ${s.name}
-                            </text>
+        svg.addEventListener(
+            "pointercancel",
+            stopDragging
+        );
 
-                        </g>
-
-                    `;
-
-                }).join("")}
-
-            </svg>
-
-        </div>
+        svg.addEventListener(
+            "lostpointercapture",
+            stopDragging
+        );
 
 
-        <!-- 圖例 -->
+        // 提供動畫更新時使用
 
-        <div style="
-            display:flex;
-            flex-wrap:wrap;
-            justify-content:center;
-            gap:20px;
-            margin-top:15px;
-            font-size:14px;
-        ">
+        svg.refreshRouteView = updateView;
 
-            <span>
-                <span style="color:#176b58">●</span>
-                未探索景點
-            </span>
+    }
 
-            <span>
-                <span style="color:#e49a46">●</span>
-                已探索景點
-            </span>
 
-            <span>
-                <span style="color:#e74c3c">●</span>
-                結果路徑節點
-            </span>
+    // =========================
+    // 8. 繪製 Graph 邊線
+    // =========================
 
-            <span>
-                <span style="color:#e74c3c">━</span>
-                演算法結果路徑
-            </span>
+    $("routeGraphContent").innerHTML = `
 
-        </div>
+        ${edges.map(([a, b]) => {
 
-        <p style="
-            text-align:center;
-            color:#6b8075;
-            font-size:13px;
-            margin-top:12px;
-        ">
-            可上下、左右捲動查看完整圖形。
-            節點位置經過排版調整，並非實際道路導航。
-        </p>
+            const [x, y] = xy(a);
+            const [u, v] = xy(b);
+
+            return `
+
+                <line
+                    x1="${x}"
+                    y1="${y}"
+                    x2="${u}"
+                    y2="${v}"
+                    stroke="#b5cfc2"
+                    stroke-width="1.5"
+                    opacity="0.7"
+                />
+
+            `;
+
+        }).join("")}
+
+
+        <!-- 演算法結果路徑 -->
+
+        ${path.slice(1).map((b, i) => {
+
+            const [x, y] = xy(path[i]);
+            const [u, v] = xy(b);
+
+            return `
+
+                <line
+                    x1="${x}"
+                    y1="${y}"
+                    x2="${u}"
+                    y2="${v}"
+                    stroke="#e74c3c"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+
+            `;
+
+        }).join("")}
+
+
+        <!-- 景點節點 -->
+
+        ${spots.map((s, index) => {
+
+            const [x, y] = xy(s.id);
+
+            const visited = order.includes(s.id);
+
+            const inPath = path.includes(s.id);
+
+            const color = inPath
+                ? "#e74c3c"
+                : visited
+                    ? "#e49a46"
+                    : "#176b58";
+
+            const labelWidth = Math.max(
+                80,
+                s.name.length * 15 + 20
+            );
+
+            return `
+
+                <g>
+
+                    <title>
+                        ${escapeText(s.name)}
+                    </title>
+
+                    <circle
+                        cx="${x}"
+                        cy="${y}"
+                        r="13"
+                        fill="${color}"
+                        stroke="white"
+                        stroke-width="2"
+                    />
+
+                    <text
+                        x="${x}"
+                        y="${y + 4}"
+                        text-anchor="middle"
+                        font-size="11"
+                        font-weight="bold"
+                        fill="white"
+                        pointer-events="none"
+                    >
+                        ${index + 1}
+                    </text>
+
+
+                    <!-- 景點名稱 -->
+
+                    <g class="route-name">
+
+                        <rect
+                            x="${x + 19}"
+                            y="${y - 13}"
+                            width="${labelWidth}"
+                            height="26"
+                            rx="6"
+                            fill="white"
+                            stroke="#c6dcd0"
+                        />
+
+                        <text
+                            x="${x + 29}"
+                            y="${y + 5}"
+                            font-size="14"
+                            fill="#173d35"
+                        >
+                            ${escapeText(s.name)}
+                        </text>
+
+                    </g>
+
+                </g>
+
+            `;
+
+        }).join("")}
 
     `;
-}
 
+
+    // 點擊節點時顯示名稱
+    $("routeGraphContent")
+        .querySelectorAll("circle")
+        .forEach((circle, index) => {
+
+            let startX = 0;
+            let startY = 0;
+
+            circle.addEventListener("pointerdown", e => {
+                startX = e.clientX;
+                startY = e.clientY;
+            });
+
+            circle.addEventListener("pointerup", e => {
+
+                if (Math.hypot(
+                    e.clientX - startX,
+                    e.clientY - startY
+                ) < 5) {
+
+                    alert(spots[index].name);
+
+                }
+
+            });
+
+        });
+
+
+    // 保留目前的縮放及拖曳位置
+
+    $("routeSvg").refreshRouteView();
+
+}
 
 // ========================
 // 動態搜尋
