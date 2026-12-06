@@ -100,9 +100,6 @@ footer {
     color: var(--muted);
     background: #e5eee8;
 }
-
-/* 首頁 */
-
 .hero {
     background: linear-gradient(120deg, #124a40, #398b91);
     color: white;
@@ -126,9 +123,6 @@ footer {
     color: var(--dark);
     font-weight: bold;
 }
-
-/* 卡片 */
-
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -188,7 +182,6 @@ footer {
     color: var(--muted);
     font-size: 14px;
 }
-
 .tools {
     display: flex;
     flex-wrap: wrap;
@@ -196,7 +189,6 @@ footer {
     gap: 8px;
     margin: 15px 0;
 }
-
 .result {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -206,9 +198,6 @@ footer {
     border-radius: 10px;
     margin-top: 15px;
 }
-
-/* 真實地圖 */
-
 #map {
     height: 600px;
     width: 100%;
@@ -249,9 +238,6 @@ footer {
     font-size: 13px;
     margin: 3px 0;
 }
-
-/* 演算法及統計 */
-
 svg {
     max-width: 100%;
 }
@@ -291,9 +277,6 @@ summary {
     border-radius: 8px;
     border: 1px solid #90bba7;
 }
-
-/* 闖關遊戲 */
-
 .progress {
     background: #e5eee8;
     height: 12px;
@@ -320,9 +303,6 @@ summary {
     color: var(--muted);
     padding: 20px;
 }
-
-/* 手機版 */
-
 @media (max-width: 650px) {
     main {
         padding: 15px;
@@ -348,11 +328,6 @@ summary {
         font-size: 13px;
     }
 }
-
-/* ========================
-   Sorting 排序演算法實驗室
-   ======================== */
-
 .sort-lab {
     margin: 24px 0;
     padding: 24px;
@@ -547,5 +522,60 @@ summary {
     .sort-controls button {
         flex-grow: 1;
     }
+}
+.correct,
+.wrong {
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+    margin: 16px auto !important;
+    padding: 20px !important;
+    border-radius: 12px;
+    line-height: 1.6;
+    white-space: normal !important;
+    text-align: left;
+}
+.correct {
+    background: #e5f2e9;
+    color: #176b58;
+    border: 1px solid #b9d9c8;
+}
+.wrong {
+    background: #fcebea;
+    color: #b94444;
+    border: 1px solid #e8c3c0;
+}
+.correct p,
+.wrong p {
+    margin: 8px 0 !important;
+    padding: 0 !important;
+    line-height: 1.6;
+    white-space: normal !important;
+}
+.correct h2,
+.correct h3,
+.correct h4,
+.wrong h2,
+.wrong h3,
+.wrong h4 {
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+    font-size: 20px;
+}
+.correct button,
+.wrong button {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 16px 0 0 auto !important;
+    padding: 10px 24px !important;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: normal !important;
 }
 
