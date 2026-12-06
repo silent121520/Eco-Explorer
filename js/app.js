@@ -1327,8 +1327,8 @@ function render() {
             break;
 
         case 3:
-            guide();
-            break;
+    ecoGuide();
+    break;
 
         case 4:
             routePage();
