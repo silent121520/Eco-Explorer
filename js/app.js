@@ -1181,3 +1181,655 @@ function render() {
 // 啟動網站
 
 render();
+
+// ========================
+// Sorting 排序演算法實驗室
+// ========================
+
+let sortFrames = [];
+let sortStep = 0;
+let sortTimer = null;
+let sortSample = [];
+
+// 建立排序操作介面
+
+function sortLabHTML() {
+
+    return `
+        <section class="sort-lab">
+
+            <h2>📊 Sorting 排序演算法實驗室</h2>
+
+            <div class="sort-intro">
+
+                <h3>為什麼需要排序？</h3>
+
+                <p>
+                    假設你想從台東一路玩到花蓮，
+                    就可以利用景點緯度進行排序，
+                    讓景點依照地理位置排列。
+                </p>
+
+                <p>
+                    緯度越大代表位置越偏北，
+                    緯度越小代表位置越偏南。
+                </p>
+
+                <small>
+                    此功能為地理位置排序教學，
+                    並非實際道路導航。
+                </small>
+
+            </div>
+
+            <div class="sort-controls">
+
+                <label>排序演算法</label>
+
+                <select id="sortMethod"
+                        onchange="resetSortLab()">
+
+                    <option value="bubble">
+                        Bubble Sort 氣泡排序
+                    </option>
+
+                    <option value="insertion">
+                        Insertion Sort 插入排序
+                    </option>
+
+                </select>
+
+                <label>排序方向</label>
+
+                <select id="sortDirection"
+                        onchange="resetSortLab()">
+
+                    <option value="asc">
+                        南 → 北（緯度小到大）
+                    </option>
+
+                    <option value="desc">
+                        北 → 南（緯度大到小）
+                    </option>
+
+                </select>
+
+                <label>景點數量</label>
+
+                <select id="sortCount"
+                        onchange="shuffleSortLab()">
+
+                    <option value="5">5 個景點</option>
+                    <option value="8">8 個景點</option>
+                    <option value="10">10 個景點</option>
+                    <option value="30">全部景點</option>
+
+                </select>
+
+            </div>
+
+            <div class="sort-controls">
+
+                <label>播放速度</label>
+
+                <select id="sortSpeed"
+                        onchange="changeSortSpeed()">
+
+                    <option value="1200">慢速</option>
+                    <option value="600" selected>一般</option>
+                    <option value="150">快速</option>
+
+                </select>
+
+                <button onclick="shuffleSortLab()">
+                    🔀 隨機排列
+                </button>
+
+                <button onclick="resetSortLab()">
+                    ↻ 重新開始
+                </button>
+
+            </div>
+
+            <h3>景點排序視覺化</h3>
+
+            <div id="sortChart"
+                 class="sort-chart">
+            </div>
+
+            <div class="sort-legend">
+
+                <span>
+                    <i class="sort-dot"
+                       style="background:#76b29d"></i>
+                    一般景點
+                </span>
+
+                <span>
+                    <i class="sort-dot"
+                       style="background:#f4ad42"></i>
+                    正在比較或移動
+                </span>
+
+                <span>
+                    <i class="sort-dot"
+                       style="background:#20845b"></i>
+                    排序完成
+                </span>
+
+            </div>
+
+            <div class="sort-metrics">
+
+                <div class="sort-metric">
+
+                    比較次數
+
+                    <strong id="sortComparisons">0</strong>
+
+                    <small>比較景點緯度的次數</small>
+
+                </div>
+
+                <div class="sort-metric">
+
+                    <span id="sortMoveLabel">
+                        交換次數
+                    </span>
+
+                    <strong id="sortMoves">0</strong>
+
+                    <small id="sortMoveExplain">
+                        交換景點位置的次數
+                    </small>
+
+                </div>
+
+                <div class="sort-metric">
+
+                    目前步驟
+
+                    <strong id="sortStepText">0</strong>
+
+                    <small>排序執行進度</small>
+
+                </div>
+
+            </div>
+
+            <div class="sort-message">
+
+                <strong>💡 目前正在做什麼？</strong>
+
+                <p id="sortMessage">
+                    請開始排序
+                </p>
+
+            </div>
+
+            <div class="sort-progress">
+
+                <div id="sortProgress"
+                     class="sort-progress-fill"
+                     style="width:0%">
+                </div>
+
+            </div>
+
+            <div class="sort-controls">
+
+                <button onclick="playSortLab()">
+                    ▶ 自動播放
+                </button>
+
+                <button onclick="pauseSortLab()">
+                    ⏸ 暫停
+                </button>
+
+                <button id="sortPrev"
+                        onclick="previousSortLab()">
+                    ← 上一步
+                </button>
+
+                <button id="sortNext"
+                        onclick="nextSortLab()">
+                    下一步 →
+                </button>
+
+                <button onclick="finishSortLab()">
+                    完成排序
+                </button>
+
+            </div>
+
+            <h3>排序結果</h3>
+
+            <div style="overflow-x:auto">
+
+                <table class="sort-table">
+
+                    <thead>
+                        <tr>
+                            <th>順序</th>
+                            <th>景點名稱</th>
+                            <th>縣市</th>
+                            <th>緯度</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="sortResult"></tbody>
+
+                </table>
+
+            </div>
+
+            <h3>兩種演算法效率比較</h3>
+
+            <button onclick="compareSortLab()">
+                比較相同景點資料
+            </button>
+
+            <div id="sortCompare"></div>
+
+            <div class="sort-teaching">
+
+                <div>
+
+                    <h3>Bubble Sort 氣泡排序</h3>
+
+                    <p>
+                        就像同學按照身高排隊，
+                        每次比較相鄰的兩個人，
+                        順序錯誤就交換位置。
+                    </p>
+
+                    <p>原始：5、3、8、1</p>
+                    <p>第一步：3、5、8、1</p>
+                    <p>最後：1、3、5、8</p>
+
+                    <p>最佳：O(n)，有提前終止機制</p>
+                    <p>平均：O(n²)</p>
+                    <p>最差：O(n²)</p>
+
+                </div>
+
+                <div>
+
+                    <h3>Insertion Sort 插入排序</h3>
+
+                    <p>
+                        就像整理手上的撲克牌，
+                        每次拿到一張新牌，
+                        將它插入已排序區域的正確位置。
+                    </p>
+
+                    <p>原始：5、3、8、1</p>
+                    <p>插入 3：3、5、8、1</p>
+                    <p>插入 1：1、3、5、8</p>
+
+                    <p>最佳：O(n)</p>
+                    <p>平均：O(n²)</p>
+                    <p>最差：O(n²)</p>
+
+                </div>
+
+            </div>
+
+        </section>
+    `;
+}
+
+// 隨機選擇景點
+
+function shuffleSortLab() {
+
+    pauseSortLab();
+
+    const count = Number($("sortCount").value);
+
+    const shuffled = [...spots];
+
+    // Fisher-Yates 隨機洗牌
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+        [shuffled[j], shuffled[i]];
+    }
+
+    sortSample = shuffled.slice(0, count);
+
+    resetSortLab();
+}
+
+// 重新開始排序
+
+function resetSortLab() {
+
+    pauseSortLab();
+
+    if (!$("sortChart")) return;
+
+    const method = $("sortMethod").value;
+    const direction = $("sortDirection").value;
+
+    sortFrames = createSortFrames(
+        sortSample,
+        method,
+        direction
+    );
+
+    sortStep = 0;
+
+    $("sortCompare").innerHTML = "";
+
+    drawSortLab();
+}
+
+// 繪製目前排序畫面
+
+function drawSortLab() {
+
+    if (!$("sortChart") || !sortFrames.length) {
+
+        pauseSortLab();
+        return;
+    }
+
+    const frame = sortFrames[sortStep];
+
+    const method = $("sortMethod").value;
+
+    const min = Math.min(
+        ...sortSample.map(s => s.lat)
+    );
+
+    const max = Math.max(
+        ...sortSample.map(s => s.lat)
+    );
+
+    $("sortChart").innerHTML = frame.data.map(
+        (s, i) => {
+
+            const height =
+                45 + (s.lat - min) /
+                Math.max(max - min, 0.01) * 150;
+
+            const color = frame.done
+                ? "finished"
+                : frame.active.includes(i)
+                    ? "comparing"
+                    : "";
+
+            return `
+                <div class="sort-column">
+
+                    <div class="sort-value">
+                        ${s.lat.toFixed(2)}°
+                    </div>
+
+                    <div class="sort-bar ${color}"
+                         style="height:${height}px">
+                    </div>
+
+                    <div class="sort-name">
+                        ${s.name}
+                    </div>
+
+                    <small>第 ${i + 1} 位</small>
+
+                </div>
+            `;
+
+        }
+    ).join("");
+
+    $("sortComparisons").textContent =
+        frame.comparisons;
+
+    $("sortMoves").textContent =
+        frame.moves;
+
+    $("sortMoveLabel").textContent =
+        method === "bubble"
+            ? "交換次數"
+            : "右移次數";
+
+    $("sortMoveExplain").textContent =
+        method === "bubble"
+            ? "交換兩個景點位置的次數"
+            : "既有景點向右搬移的次數";
+
+    $("sortStepText").textContent =
+        sortStep + "/" + (sortFrames.length - 1);
+
+    $("sortMessage").textContent =
+        frame.message;
+
+    $("sortProgress").style.width =
+        sortStep /
+        Math.max(1, sortFrames.length - 1)
+        * 100 + "%";
+
+    $("sortPrev").disabled = sortStep === 0;
+
+    $("sortNext").disabled =
+        sortStep === sortFrames.length - 1;
+
+    $("sortResult").innerHTML = frame.data.map(
+        (s, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${s.name}</td>
+                <td>${s.region}</td>
+                <td>${s.lat.toFixed(2)}°</td>
+            </tr>
+        `
+    ).join("");
+}
+
+// 下一步
+
+function nextSortLab() {
+
+    if (sortStep < sortFrames.length - 1) {
+
+        sortStep++;
+        drawSortLab();
+
+    } else {
+
+        pauseSortLab();
+    }
+}
+
+// 上一步
+
+function previousSortLab() {
+
+    pauseSortLab();
+
+    if (sortStep > 0) {
+
+        sortStep--;
+        drawSortLab();
+    }
+}
+
+// 自動播放
+
+function playSortLab() {
+
+    pauseSortLab();
+
+    if (!sortFrames.length) return;
+
+    if (sortStep === sortFrames.length - 1) {
+
+        sortStep = 0;
+        drawSortLab();
+    }
+
+    const speed = Number($("sortSpeed").value);
+
+    sortTimer = setInterval(() => {
+
+        if (!$("sortChart")) {
+
+            pauseSortLab();
+            return;
+        }
+
+        nextSortLab();
+
+        if (sortStep >= sortFrames.length - 1) {
+
+            pauseSortLab();
+        }
+
+    }, speed);
+}
+
+// 暫停播放
+
+function pauseSortLab() {
+
+    clearInterval(sortTimer);
+
+    sortTimer = null;
+}
+
+// 調整速度
+
+function changeSortSpeed() {
+
+    if (sortTimer !== null) {
+
+        playSortLab();
+    }
+}
+
+// 直接完成排序
+
+function finishSortLab() {
+
+    pauseSortLab();
+
+    if (!sortFrames.length) return;
+
+    sortStep = sortFrames.length - 1;
+
+    drawSortLab();
+}
+
+// 比較兩種排序演算法
+
+function compareSortLab() {
+
+    const direction = $("sortDirection").value;
+
+    const bubble = createSortFrames(
+        sortSample,
+        "bubble",
+        direction
+    ).at(-1);
+
+    const insertion = createSortFrames(
+        sortSample,
+        "insertion",
+        direction
+    ).at(-1);
+
+    let explanation;
+
+    if (bubble.comparisons > insertion.comparisons) {
+
+        explanation =
+            "本次資料中，Insertion Sort 的比較次數較少。";
+
+    } else if (
+        bubble.comparisons < insertion.comparisons
+    ) {
+
+        explanation =
+            "本次資料中，Bubble Sort 的比較次數較少。";
+
+    } else {
+
+        explanation =
+            "本次兩種演算法的比較次數相同。";
+    }
+
+    $("sortCompare").innerHTML = `
+
+        <table class="sort-table">
+
+            <thead>
+
+                <tr>
+                    <th>比較項目</th>
+                    <th>Bubble Sort</th>
+                    <th>Insertion Sort</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>景點數量</td>
+                    <td>${sortSample.length}</td>
+                    <td>${sortSample.length}</td>
+                </tr>
+
+                <tr>
+                    <td>比較次數</td>
+                    <td>${bubble.comparisons}</td>
+                    <td>${insertion.comparisons}</td>
+                </tr>
+
+                <tr>
+                    <td>交換／右移次數</td>
+                    <td>${bubble.moves} 次交換</td>
+                    <td>${insertion.moves} 次右移</td>
+                </tr>
+
+                <tr>
+                    <td>平均時間複雜度</td>
+                    <td>O(n²)</td>
+                    <td>O(n²)</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="sort-message">
+
+            ${explanation}
+
+            <p>
+                交換與右移的計算方式不同，
+                不能直接視為相同的運算成本。
+                比較次數也不等於實際執行時間。
+            </p>
+
+        </div>
+    `;
+}
+
+// 將排序實驗室加入統計頁面
+
+function mountSortLab() {
+
+    if ($("sortChart")) return;
+
+    main.insertAdjacentHTML(
+        "beforeend",
+        sortLabHTML()
+    );
+
+    shuffleSortLab();
+}
