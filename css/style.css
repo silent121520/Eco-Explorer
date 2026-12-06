@@ -190,7 +190,7 @@ footer {
     margin: 15px 0;
 }
 .result {
-    white-space: pre-wrap;
+    white-space: normal;
     overflow-wrap: anywhere;
     line-height: 1.8;
     background: var(--light);
@@ -578,4 +578,102 @@ summary {
     line-height: 1.5;
     white-space: normal !important;
 }
+/* =========================
+   修正結果區塊大量空白問題
+   ========================= */
 
+.result {
+    display: block !important;
+    white-space: normal !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 18px !important;
+    margin: 16px 0 !important;
+    line-height: 1.6 !important;
+    border-radius: 12px;
+    background: #e5f2e9;
+}
+
+/* 取消內部文字多餘空白 */
+
+.result * {
+    white-space: normal !important;
+}
+
+/* 段落間距 */
+
+.result p {
+    display: block;
+    margin: 8px 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.6 !important;
+}
+
+/* 標題間距 */
+
+.result h2,
+.result h3,
+.result h4 {
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    line-height: 1.5 !important;
+}
+
+/* 粗體文字 */
+
+.result strong {
+    line-height: 1.5 !important;
+}
+
+/* 回答正確與錯誤 */
+
+.correct,
+.wrong {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 0 12px !important;
+    padding: 10px 14px !important;
+    line-height: 1.5 !important;
+    white-space: normal !important;
+    border-radius: 8px;
+}
+
+.correct {
+    background: #d6ebdf;
+    color: #176b58;
+    border: none;
+}
+
+.wrong {
+    background: #fce4e4;
+    color: #b94444;
+    border: none;
+}
+
+/* 結果區塊按鈕 */
+
+.result button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 10px 0 0 !important;
+    padding: 10px 20px !important;
+    line-height: 1.5 !important;
+    white-space: normal !important;
+    border-radius: 8px;
+}
+
+/* 保留演算法程式碼的正常換行 */
+
+.result pre,
+.result pre * {
+    white-space: pre-wrap !important;
+}
