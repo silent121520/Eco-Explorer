@@ -168,6 +168,7 @@ osm.addTo(map);
     mapRegion = "全部";
 
     updateMapMarkers();
+    safetyAttachMap(map);
 
     const currentMap = map;
 
