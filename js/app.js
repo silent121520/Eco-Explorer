@@ -19,6 +19,7 @@ const tabs = [
 ];
 
 let page = 0;
+let completedQueue = [];
 let token = 0;
 
 let spotKeyword = "";
@@ -459,6 +460,7 @@ function enqueue(id) {
     }
 }
 
+
 function dequeue() {
 
     if (!queue.length) {
@@ -466,7 +468,27 @@ function dequeue() {
         return;
     }
 
-    detail(queue.shift());
+    // 取出最早加入的景點
+    const id = queue.shift();
+
+    // 加入已完成探索紀錄
+    completedQueue.push(id);
+
+    // 更新網站畫面
+    render();
+}
+
+// 清除探索紀錄
+function resetQueue() {
+
+    if (!confirm("確定要清除所有探索紀錄嗎？")) {
+        return;
+    }
+
+    queue.length = 0;
+    completedQueue.length = 0;
+
+    render();
 }
 
 // ========================
@@ -889,35 +911,183 @@ ${trip.map(id => `
 
         <div class="card">
 
-            <h2>Queue 待探索景點</h2>
+    
+<h2>🌿 我的待探索清單（Queue）</h2>
 
-            <p>FIFO：First In First Out，先進先出。</p>
+<p>
+    將想去的景點加入待探索清單，
+    依照加入的先後順序完成探索。
+</p>
 
-            FRONT →
+<div class="grid">
 
-            ${queue.map(id => `
-                <span class="node">${spots[id].name}</span>
-            `).join(" → ") || "空佇列"}
+    <div class="card stat">
+        <h2>${queue.length}</h2>
+        待探索景點
+    </div>
 
-            ← REAR
+    <div class="card stat">
+        <h2>${completedQueue.length}</h2>
+        已完成探索
+    </div>
 
-            <div class="tools">
+    <div class="card stat">
+        <h2>
+            ${Math.round(
+                completedQueue.length /
+                Math.max(
+                    1,
+                    queue.length + completedQueue.length
+                ) * 100
+            )}%
+        </h2>
+        探索完成進度
+    </div>
 
-                <select id="queueSpot">
-                    ${spotOptions()}
-                </select>
+</div>
 
-                <button onclick="enqueue(Number($('queueSpot').value))">
-                    Enqueue 加入
-                </button>
+<h3>📍 加入想去的景點</h3>
 
-                <button onclick="dequeue()">
-                    Dequeue 取出
-                </button>
+<div class="tools">
 
-            </div>
+    <select id="queueSpot">
+        ${spotOptions()}
+    </select>
 
-            <p>目前佇列長度：${queue.length}</p>
+    <button onclick="enqueue(Number($('queueSpot').value))">
+        ＋ 加入待探索
+    </button>
+
+</div>
+
+<h3>接下來要探索的景點</h3>
+
+${queue.map((id, index) => `
+
+    <div style="
+        background:${index === 0 ? '#dff2e7' : '#f4f7f4'};
+        padding:16px;
+        margin:10px 0;
+        border-radius:12px;
+        border-left:5px solid ${index === 0 ? '#176b58' : '#b5cfc2'};
+    ">
+
+        <strong>
+            ${index + 1}. ${spots[id].name}
+        </strong>
+
+        <p>
+            ${spots[id].region}｜
+            ${spots[id].type}
+        </p>
+
+        <small>
+            ${index === 0
+                ? "📍 下一個探索景點"
+                : "等待探索"}
+        </small>
+
+        <div class="tools">
+
+            <button onclick="detail(${id})">
+                查看景點資料
+            </button>
+
+            <button onclick="openSpotMap(${id})">
+                查看地圖
+            </button>
+
+        </div>
+
+    </div>
+
+`).join("") || `
+    <p class="empty">
+        ${completedQueue.length
+            ? "🎉 所有待探索景點皆已完成！"
+            : "目前沒有待探索景點，請先加入景點。"}
+    </p>
+`}
+
+<div class="tools">
+
+    <button onclick="dequeue()"
+        ${queue.length === 0 ? "disabled" : ""}>
+
+        ✓ 完成目前景點，前往下一站
+
+    </button>
+
+</div>
+
+<h3>探索完成進度</h3>
+
+<div style="
+    height:16px;
+    background:#e1eae4;
+    border-radius:20px;
+    overflow:hidden;
+">
+
+    <div style="
+        height:100%;
+        background:#176b58;
+        width:${completedQueue.length /
+            Math.max(
+                1,
+                queue.length + completedQueue.length
+            ) * 100}%;
+    ">
+    </div>
+
+</div>
+
+<h3>🏆 已完成探索紀錄</h3>
+
+${completedQueue.map((id, index) => `
+
+    <div style="
+        padding:12px;
+        margin:8px 0;
+        background:#eaf5ee;
+        border-radius:10px;
+        color:#176b58;
+    ">
+
+        ✓ ${index + 1}. ${spots[id].name}
+
+    </div>
+
+`).join("") || "<p>目前尚未完成任何景點。</p>"}
+
+<div class="tools">
+
+    <button onclick="resetQueue()">
+        ↻ 重新開始探索
+    </button>
+
+</div>
+
+<div class="result">
+
+    <strong>💡 資料結構小知識</strong>
+
+    <p>
+        Queue 就像排隊一樣，
+        最先加入的景點會最先被完成。
+    </p>
+
+    <p>
+        FIFO（First In First Out）：先進先出。
+    </p>
+
+    <p>Enqueue：將景點加入清單尾端。</p>
+
+    <p>Dequeue：將第一個景點移出清單。</p>
+
+    <p>Peek：查看下一個要探索的景點。</p>
+
+</div>
 
         </div>
     `;
