@@ -1173,8 +1173,9 @@ function render() {
             break;
 
         case 7:
-            stats();
-            break;
+    stats();
+    mountSortLab();
+    break;
     }
 }
 
