@@ -852,13 +852,10 @@ function collection() {
 
             <p>每個景點是一個 Node，透過 next 連接。</p>
 
-            <span class="node">HEAD</span> →
-
-            ${trip.map(id => `
-                <span class="node">${spots[id].name}</span> →
-            `).join("")}
-
-            <span class="node">NULL</span>
+           
+${trip.map(id => `
+    <span class="node">${spots[id].name}</span>
+`).join(" → ") || "<p>尚未加入景點</p>"}
 
             <h3>行程內容</h3>
 
