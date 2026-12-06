@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id);
 
 const main = $("main");
 
+
 const tabs = [
     "首頁",
     "景點探索",
@@ -16,8 +17,10 @@ const tabs = [
     "收藏與行程",
     "生態闖關",
     "統計分析",
-    "排序演算法"
+    "排序演算法",
+    "安全預警"
 ];
+
 
 let page = 0;
 let completedQueue = [];
@@ -1337,6 +1340,10 @@ function render() {
 
 case 8:
     sortingPage();
+    break;
+
+case 9:
+    safetyPage();
     break;
     }
 }
