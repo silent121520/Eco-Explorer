@@ -1110,7 +1110,7 @@ function stats() {
             </div>
 
             <div class="card stat">
-                <h2>${species.length}</h2>
+               <h2>${ecoSpecies.length}</h2>
                 生物數量
             </div>
 
