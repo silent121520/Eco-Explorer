@@ -183,10 +183,10 @@ function home() {
                 東部探索景點
             </div>
 
-            <div class="card stat">
-                <h2>${species.length}</h2>
-                生物圖鑑
-            </div>
+           <div class="card stat">
+    <h2>${ecoSpecies.length}</h2>
+    生物圖鑑
+</div>
 
             <div class="card stat">
                 <h2>${questions.length}</h2>
