@@ -1,13 +1,5 @@
-
-// ========================
-// 全域變數
-// ========================
-
 const $ = id => document.getElementById(id);
-
 const main = $("main");
-
-
 const tabs = [
     "首頁",
     "景點探索",
@@ -20,25 +12,16 @@ const tabs = [
     "排序演算法",
     "安全預警"
 ];
-
-
 let page = 0;
 let completedQueue = [];
 let token = 0;
-
 let spotKeyword = "";
 let selectedRegion = "全部";
 let selectedType = "全部";
 
 let speciesKeyword = "";
 let speciesCategory = "全部";
-
-// ========================
-// 網站共用功能
-// ========================
-
 function opts(values, selected = "") {
-
     return values.map(value => `
         <option value="${value}"
                 ${value === selected ? "selected" : ""}>
@@ -46,9 +29,7 @@ function opts(values, selected = "") {
         </option>
     `).join("");
 }
-
 function spotOptions(selected = 0) {
-
     return spots.map(s => `
         <option value="${s.id}"
                 ${s.id === selected ? "selected" : ""}>
@@ -69,22 +50,12 @@ function photoLink(name) {
         encodeURIComponent(name);
 }
 
-// ========================
-// 頁面切換
-// ========================
-
 function go(i) {
-
     token++;
-
     destroyMap();
-
     historyStack = [];
-
     page = i;
-
     render();
-
     window.scrollTo(0, 0);
 }
 
@@ -97,11 +68,6 @@ function renderNav() {
         </button>
     `).join("");
 }
-
-// ========================
-// 景點卡片
-// ========================
-
 function card(s) {
 
     return `
@@ -147,10 +113,6 @@ function card(s) {
         </article>
     `;
 }
-
-// ========================
-// 首頁
-// ========================
 
 function home() {
 
