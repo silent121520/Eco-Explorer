@@ -276,40 +276,6 @@ function home() {
                     查看所有探索景點 →
                 </button>
             </div>
-            <!-- 資料結構專題介紹 -->
-            <section class="eco-learning">
-                <small>LEARNING BY EXPLORING</small>
-                <h2>不只是旅遊網站</h2>
-                <p>
-                    將課堂中的資料結構與演算法，
-                    應用於花東生態探索、旅遊規劃
-                    及環境風險教育。
-                </p>
-                <div class="eco-learning-tags">
-                    ${[
-                        "Array",
-                        "Linked List",
-                        "Stack",
-                        "Queue",
-                        "Set",
-                        "Hash Map",
-                        "Tree",
-                        "Graph",
-                        "BFS",
-                        "DFS",
-                        "Dijkstra",
-                        "Sorting",
-                        "Searching",
-                        "Priority Queue",
-                        "Max Heap"
-                    ].map(name => `
-                        <span>${name}</span>
-                    `).join("")}
-                </div>
-                <button onclick="go(7)">
-                    探索資料結構應用 →
-                </button>
-            </section>
             <p class="eco-home-notice">
                 本平台為資料結構課程專題，
                 地理範圍限定花蓮縣與臺東縣。
