@@ -162,12 +162,7 @@ footer {
     margin: 15px 0;
 }
 .result {
-    white-space: normal;
     overflow-wrap: anywhere;
-    line-height: 1.8;
-    background: var(--light);
-    padding: 16px;
-    border-radius: 10px;
     margin-top: 15px;
 }
 #map {
@@ -250,11 +245,9 @@ summary {
     height: 100%;
 }
 .correct {
-    color: #176b58;
     font-weight: bold;
 }
 .wrong {
-    color: #b33c3c;
     font-weight: bold;
 }
 .empty {
@@ -281,214 +274,12 @@ summary {
         font-size: 13px;
     }
 }
-.sort-lab {
-    margin: 24px 0;
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid #dce8df;
-    border-radius: 18px;
-    color: #173e35;
-}
-.sort-intro {
-    background: #eaf5ee;
-    padding: 16px;
-    border-radius: 12px;
-    line-height: 1.8;
-    margin-bottom: 20px;
-}
-.sort-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    margin: 18px 0;
-}
-.sort-controls select,
-.sort-controls button {
-    padding: 10px 14px;
-    border-radius: 8px;
-}
-.sort-controls button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-.sort-chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 12px;
-    min-height: 280px;
-    overflow-x: auto;
-    padding: 24px 12px;
-    background: #f4f8f5;
-    border-radius: 12px;
-}
-.sort-column {
-    flex: 1 0 90px;
-    text-align: center;
-}
-.sort-bar {
-    width: 85%;
-    margin: 8px auto;
-    background: #76b29d;
-    border-radius: 8px 8px 0 0;
-    transition: height 0.3s, background 0.3s;
-}
-.sort-bar.comparing {
-    background: #f4ad42;
-}
-.sort-bar.finished {
-    background: #20845b;
-}
-.sort-name {
-    font-size: 13px;
-    min-height: 42px;
-    font-weight: bold;
-}
-.sort-value {
-    font-size: 14px;
-    font-weight: bold;
-}
-.sort-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    margin: 16px 0;
-    font-size: 14px;
-}
-
-.sort-legend span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.sort-dot {
-    display: inline-block;
-    width: 13px;
-    height: 13px;
-    border-radius: 4px;
-}
-
-.sort-metrics {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(120px, 1fr));
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.sort-metric {
-    background: #eaf5ee;
-    border-radius: 12px;
-    padding: 18px;
-    text-align: center;
-}
-
-.sort-metric strong {
-    display: block;
-    font-size: 30px;
-    color: #176b58;
-    margin: 8px 0;
-}
-
-.sort-metric small {
-    color: #547068;
-}
-
-.sort-message {
-    background: #f3f7f3;
-    border-left: 5px solid #176b58;
-    border-radius: 8px;
-    padding: 18px;
-    margin: 18px 0;
-    line-height: 1.8;
-}
-
-.sort-progress {
-    height: 10px;
-    background: #e1eae4;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.sort-progress-fill {
-    height: 100%;
-    background: #176b58;
-    transition: width 0.3s;
-}
-
-.sort-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-    font-size: 14px;
-}
-
-.sort-table th,
-.sort-table td {
-    padding: 12px;
-    border-bottom: 1px solid #dce8df;
-    text-align: left;
-}
-
-.sort-table th {
-    background: #eaf5ee;
-}
-
-.sort-teaching {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
-    margin-top: 24px;
-}
-
-.sort-teaching > div {
-    background: #f4f8f5;
-    border-radius: 12px;
-    padding: 18px;
-    line-height: 1.8;
-}
-
-@media (max-width: 600px) {
-
-    .sort-lab {
-        padding: 14px;
-    }
-
-    .sort-column {
-        flex-basis: 75px;
-    }
-
-    .sort-controls button {
-        flex-grow: 1;
-    }
-}
 .correct,
 .wrong {
-    display: block;
-    width: 100%;
-    max-width: 700px;
-    height: auto !important;
-    min-height: 0 !important;
     box-sizing: border-box;
-    margin: 16px auto !important;
-    padding: 20px !important;
-    border-radius: 12px;
-    line-height: 1.6;
-    white-space: normal !important;
     text-align: left;
 }
-.correct {
-    background: #e5f2e9;
-    color: #176b58;
-    border: 1px solid #b9d9c8;
-}
-.wrong {
-    background: #fcebea;
-    color: #b94444;
-    border: 1px solid #e8c3c0;
-}
+
 .correct p,
 .wrong p {
     margin: 8px 0 !important;
@@ -1250,7 +1041,6 @@ summary {
     color: #64786b;
 }
 
-
 /* 橫向長條圖 */
 
 .sl-bars {
@@ -1307,7 +1097,6 @@ summary {
     overflow-wrap: anywhere;
 }
 
-
 /* 陣列方塊 */
 
 .sl-array {
@@ -1350,7 +1139,6 @@ summary {
     border-color: #3984a6;
 }
 
-
 /* Key 與 Pivot */
 
 .sl-key {
@@ -1361,7 +1149,6 @@ summary {
     margin: 15px 0;
     color: #875710;
 }
-
 
 /* 執行說明 */
 
@@ -1388,18 +1175,15 @@ summary {
     color: #718178;
 }
 
-
 /* 即時執行數據 */
 
-.sl-metrics,
-.sl-complexity {
+.sl-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
 }
 
-.sl-metrics > div,
-.sl-complexity > div {
+.sl-metrics > div {
     background: #e5f2e9;
     border-radius: 12px;
     padding: 20px 10px;
@@ -1414,60 +1198,12 @@ summary {
     color: #176b58;
 }
 
-.sl-metrics span,
-.sl-complexity small {
+.sl-metrics span {
     color: #64786b;
     font-size: 14px;
 }
 
-.sl-complexity strong {
-    color: #176b58;
-    font-size: 20px;
-}
-
-
 /* 程式碼同步顯示 */
-
-.sl-code {
-    background: #172d26;
-    color: #e4f3e8;
-    border-radius: 12px;
-    padding: 14px;
-    margin-top: 20px;
-    overflow-x: auto;
-}
-
-.sl-code-line {
-    display: flex;
-    gap: 16px;
-    padding: 9px 12px;
-    min-width: max-content;
-    font-family: Consolas, monospace;
-    font-size: 14px;
-}
-
-.sl-code-line span {
-    color: #8aa79a;
-    min-width: 20px;
-}
-
-.sl-code-line code {
-    color: inherit;
-    white-space: pre;
-    background: transparent;
-}
-
-.sl-code-line.current {
-    background: #e5a33e;
-    color: #172d26;
-    border-radius: 5px;
-}
-
-.sl-code-line.current span {
-    color: #5b4219;
-}
-
-
 /* 最終排序結果 */
 
 .sl-result-row {
@@ -1504,7 +1240,6 @@ summary {
     width: 100%;
     margin-top: 20px;
 }
-
 
 /* 手機版 */
 
@@ -1544,10 +1279,6 @@ summary {
         font-size: 12px;
     }
 
-    .sl-complexity strong {
-        font-size: 15px;
-    }
-
     .sl-array {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1566,7 +1297,6 @@ summary {
 .eco-home * {
     box-sizing: border-box;
 }
-
 
 /* 主導覽列 */
 
@@ -1599,7 +1329,6 @@ summary {
     color: #176b58;
 }
 
-
 /* 第二層導覽 */
 
 .eco-sub-nav {
@@ -1626,7 +1355,6 @@ summary {
     background: #176b58;
     color: white;
 }
-
 
 /* 首頁主視覺 */
 
@@ -1710,7 +1438,6 @@ summary {
     font-size: 13px;
 }
 
-
 /* 首頁統計卡片 */
 
 .eco-home-stats {
@@ -1746,7 +1473,6 @@ summary {
     margin: 5px 0;
 }
 
-
 /* 區塊標題 */
 
 .eco-section-title {
@@ -1769,7 +1495,6 @@ summary {
 .eco-section-title p {
     color: #71857a;
 }
-
 
 /* 三大主題 */
 
@@ -1888,7 +1613,6 @@ summary {
     margin: 25px 0 40px;
 }
 
-
 /* 資料結構介紹 */
 
 .eco-learning {
@@ -1945,7 +1669,6 @@ summary {
     margin: 25px 0;
 }
 
-
 /* 平板版 */
 
 @media (max-width: 1000px) {
@@ -1955,7 +1678,6 @@ summary {
     }
 
 }
-
 
 /* 手機版 */
 
@@ -2214,7 +1936,6 @@ summary {
     margin-top: 5px;
 }
 
-
 /* 風險類型 */
 
 .eco-risk-types {
@@ -2232,7 +1953,6 @@ summary {
     border-radius: 20px;
     font-size: 13px;
 }
-
 
 /* 風險卡片 */
 
@@ -2262,7 +1982,6 @@ summary {
     margin: 12px 0;
 }
 
-
 /* 教學分數進度條 */
 
 .eco-risk-track {
@@ -2279,7 +1998,6 @@ summary {
     transition: width 0.3s;
 }
 
-
 /* 安全建議 */
 
 .eco-risk-advice {
@@ -2289,7 +2007,6 @@ summary {
     margin-top: 15px;
     color: #496b5c;
 }
-
 
 /* 尚無資料 */
 
@@ -2311,7 +2028,6 @@ summary {
     color: #687c72;
 }
 
-
 /* 教學模擬提醒 */
 
 .eco-risk-warning {
@@ -2323,7 +2039,6 @@ summary {
     color: #92601c;
     line-height: 1.8;
 }
-
 
 /* 手機版 */
 
@@ -2342,4 +2057,3 @@ summary {
     }
 
 }
-
