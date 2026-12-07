@@ -123,7 +123,54 @@ class LinkedList {
     }
 }
 
+
 const itinerary = new LinkedList();
+
+// 儲存旅遊行程
+function saveItinerary() {
+    try {
+        localStorage.setItem(
+            "ecoItinerary",
+            JSON.stringify(itinerary.toArray())
+        );
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+// 讀取上一次的旅遊行程
+function loadItinerary() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("ecoItinerary") || "[]"
+        );
+
+        if (Array.isArray(saved)) {
+            saved.forEach(id => {
+                if (Number.isInteger(id) && spots[id]) {
+                    itinerary.append(id);
+                }
+            });
+        }
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+// 依照新順序重建 Linked List
+function rebuildItinerary(ids) {
+
+    itinerary.head = null;
+    itinerary.tail = null;
+    itinerary.size = 0;
+
+    ids.forEach(id => itinerary.append(id));
+
+    saveItinerary();
+}
+
+loadItinerary();
+
 
 // ========================
 // Tree 樹狀資料結構
