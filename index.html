@@ -1,14 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-   <title>Eco Explorer｜花東智慧生態探索與防災平台</title>
+    <title>Eco Explorer｜花東智慧生態探索與防災平台</title>
 
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+    <!-- CSS 樣式 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/simulation3d.css">
 </head>
@@ -17,7 +18,7 @@
 
     <header>
         <small>EAST TAIWAN · NATURE & ALGORITHMS</small>
-        <h1>🌿 Eco Explorer </h1>
+        <h1>🌿 Eco Explorer</h1>
         <div>花東智慧生態探索與防災平台</div>
     </header>
 
@@ -26,30 +27,36 @@
     <main id="main"></main>
 
     <footer>
-        <strong>Eco Explorer </strong>
-        <p>東部海岸生態探索平台｜資料結構與演算法專題</p>
-        <small>本網站為課程展示，景點座標及路線為近似教學資料。</small>
+        <strong>Eco Explorer</strong>
+        <p>花東智慧生態探索與防災平台｜資料結構與演算法專題</p>
+        <small>
+            本網站為課程展示，景點座標、路線及災害模擬皆為教學資料。
+        </small>
     </footer>
 
-    <!-- Leaflet 地圖套件 -->
+    <!-- 外部地圖套件 -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- 資料 -->
-    
-<script src="data/spots.js"></script>
-<script src="data/species.js"></script>
-<script src="data/questions.js"></script>
-<script src="hazards.js"></script>
+    <!-- 資料庫 -->
+    <script src="data/spots.js"></script>
+    <script src="data/species.js"></script>
+    <script src="data/questions.js"></script>
+    <script src="hazards.js"></script>
 
-<script src="js/structures.js"></script>
-<script src="js/algorithms.js"></script>
-<script src="js/map.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/sorting.js"></script>
-<script src="safety.js"></script>
-<script src="js/app.js"></script>
+    <!-- 資料結構與演算法 -->
+    <script src="js/structures.js"></script>
+    <script src="js/algorithms.js"></script>
+
+    <!-- 網站功能 -->
+    <script src="js/map.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/sorting.js"></script>
+    <script src="js/simulation3d.js"></script>
+    <script src="safety.js"></script>
+
+    <!-- 網站主程式 -->
+    <script src="js/app.js"></script>
 
 </body>
-</html>
 
-<script src="js/simulation3d.js"></script>
+</html>
