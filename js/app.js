@@ -3930,3 +3930,61 @@ function renderTripHazards() {
 
 }
 
+function card(s) {
+
+    return `
+
+        <div class="card tile">
+
+            <div class="tile-cover">
+                🌿
+            </div>
+
+            <div class="inside">
+
+                <h3>${s.name}</h3>
+
+                <span class="tag">
+                    ${s.region}
+                </span>
+
+                <span class="tag">
+                    ${s.type}
+                </span>
+
+                <p>${s.description || ""}</p>
+
+                <div class="tools">
+
+                    <button onclick="detail(${s.id})">
+                        詳細介紹
+                    </button>
+
+                    <button onclick="toggle(${s.id})">
+                        ${fav.has(s.id)
+                            ? "♥ 已收藏"
+                            : "♡ 收藏"}
+                    </button>
+
+                    <button onclick="add(${s.id})">
+                        加入行程
+                    </button>
+
+                    <button onclick="openSpotMap(${s.id})">
+                        查看地圖
+                    </button>
+
+                    <button onclick="enqueue(${s.id})">
+                        加入探索佇列
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
