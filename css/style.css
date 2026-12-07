@@ -2183,3 +2183,163 @@ summary {
 
 }
 
+/* =====================================
+   行程環境風險分析
+===================================== */
+
+.eco-risk-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.eco-risk-stats > div {
+    background: #e5f2e9;
+    border-radius: 12px;
+    padding: 18px 10px;
+    text-align: center;
+}
+
+.eco-risk-stats strong {
+    display: block;
+    color: #176b58;
+    font-size: 28px;
+}
+
+.eco-risk-stats span {
+    display: block;
+    font-size: 13px;
+    color: #687c72;
+    margin-top: 5px;
+}
+
+
+/* 風險類型 */
+
+.eco-risk-types {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.eco-risk-types span {
+    background: #e5f2e9;
+    color: #176b58;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+
+/* 風險卡片 */
+
+.eco-risk-card {
+    background: #ffffff;
+    border: 1px solid #dce9df;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 12px 0;
+}
+
+.eco-risk-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.eco-risk-card h3 {
+    margin: 0;
+    color: #123e35;
+}
+
+.eco-risk-card p {
+    color: #53685e;
+    margin: 12px 0;
+}
+
+
+/* 教學分數進度條 */
+
+.eco-risk-track {
+    height: 10px;
+    background: #e5eae7;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 6px;
+}
+
+.eco-risk-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.3s;
+}
+
+
+/* 安全建議 */
+
+.eco-risk-advice {
+    background: #f3f7f3;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 15px;
+    color: #496b5c;
+}
+
+
+/* 尚無資料 */
+
+.eco-risk-unknown {
+    display: inline-block;
+    background: #eeeeee;
+    color: #777777;
+    padding: 5px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.eco-risk-empty {
+    background: #f3f7f3;
+    padding: 25px;
+    text-align: center;
+    border-radius: 12px;
+    color: #687c72;
+}
+
+
+/* 教學模擬提醒 */
+
+.eco-risk-warning {
+    background: #fff6df;
+    border-left: 4px solid #d99a35;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+    color: #92601c;
+    line-height: 1.8;
+}
+
+
+/* 手機版 */
+
+@media (max-width: 650px) {
+
+    .eco-risk-stats strong {
+        font-size: 22px;
+    }
+
+    .eco-risk-stats span {
+        font-size: 11px;
+    }
+
+    .eco-risk-card {
+        padding: 12px;
+    }
+
+}
+
