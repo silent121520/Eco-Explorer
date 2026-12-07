@@ -12,19 +12,263 @@ function safetyColor(n){return n>=80?'#b93838':n>=60?'#b77918':'#397a65';}
 function safetyLayer(target){const layer=L.layerGroup();for(const h of safetyHazards){L.circleMarker([h.lat,h.lon],{radius:9,color:safetyColor(h.score),fillOpacity:.8,weight:3}).bindPopup(`<strong>${h.name}</strong><p>${h.type}</p><p>${h.advice}</p><small>教學分數 ${h.score}，非即時警報</small>`).addTo(layer);}return layer;}
 // 可在原本 showMap() 最後呼叫，加入可切換圖層。
 function safetyAttachMap(target){if(!target||!window.L)return;const layer=safetyLayer(target);L.control.layers(null,{'潛在風險（教學）':layer}).addTo(target);}
-function safetyPage(){
- if(typeof sortPause==='function')sortPause();
- main.innerHTML=`<section class="sf-page"><header class="sf-banner"><small>ECO EXPLORER / SAFETY CENTER</small><h1>花東探索安全中心</h1><p>花蓮與臺東地區潛在風險認識與資料結構防災教育</p></header>
- <div class="sf-warning">⚠ 教學模擬：分數、排序及路網不是即時警報、官方封閉資訊或安全判定。實際出遊請查詢官方公告。</div>
- <div class="sf-card"><h2>01 危險地帶圖鑑</h2><div class="sf-tools"><select id="sfRegion" onchange="safetyCards()"><option>全部</option><option>花蓮</option><option>台東</option></select><select id="sfLevel" onchange="safetyCards()"><option>全部</option><option>高</option><option>中</option><option>較低</option></select></div><div id="sfCards" class="sf-grid"></div></div>
- <div class="sf-card"><h2>02 潛在風險地圖</h2><p>標記為近似地點，並非危險區域邊界。</p><div id="sfMap"></div><p>🔴 高　🟠 中　🟢 較低（皆為模擬分數）</p></div>
- <div class="sf-card"><h2>03 Priority Queue 與 Max Heap</h2><p>將分數最高的案例放在 Heap 根節點，取出後重新調整堆積。</p><div class="sf-tools"><button onclick="safetyPop()">取出最高優先案例</button><button onclick="safetyResetHeap()">重設佇列</button></div><div id="sfHeap"></div><div id="sfHandled"></div><p>插入、取出：O(log n)；查看根節點：O(1)。</p></div>
- <div class="sf-card"><h2>04 環境風險模擬器</h2><p>自訂 0～100 教學指數，不是實際氣象值。</p>${['降雨','海浪','地形','強風'].map((n,i)=>`<label>${n} <span id="sfVal${i}">30</span><input id="sfInput${i}" type="range" min="0" max="100" value="30" oninput="safetySim()"></label>`).join('')}<div id="sfScore"></div><p>R = 0.35×降雨 + 0.30×海浪 + 0.20×地形 + 0.15×強風。自訂教學權重，未經驗證。</p></div>
- <div class="sf-card"><h2>05 Dijkstra 封閉節點避讓模擬</h2><p>虛構路網 A～F，非實際道路或避難導航。</p><label><input id="sfClosed" type="checkbox" onchange="safetyRoute()"> 模擬封閉 C 節點</label><div id="sfRoute"></div></div>
- <div class="sf-card"><h2>06 官方防災資訊</h2><p>出遊前查詢最新公告，緊急情況遵守現場指示。</p><div class="sf-tools"><a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署</a><a href="https://www.thb.gov.tw/" target="_blank" rel="noopener">公路局</a><a href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">消防署</a><a href="https://www.ncdr.nat.gov.tw/" target="_blank" rel="noopener">國家災害防救科技中心</a></div><p>緊急救援：119。</p></div></section>`;
- safetyCards();safetyResetHeap();safetySim();safetyRoute();
- if(window.L){if(typeof map!=='undefined'&&map){map.remove();map=null;}const m=L.map('sfMap',{minZoom:8,maxZoom:19,maxBounds:[[21.85,120.65],[24.45,122.15]],maxBoundsViscosity:1}).fitBounds([[22.79,121.19],[24.22,121.69]],{padding:[20,20]});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);safetyLayer(m).addTo(m);if(typeof map!=='undefined')map=m;}else document.getElementById('sfMap').textContent='地圖載入失敗，仍可閱讀圖鑑。';
+
+function safetyPage() {
+
+    if (typeof sortPause === "function") {
+        sortPause();
+    }
+
+    if (typeof map !== "undefined" && map) {
+        map.remove();
+        map = null;
+    }
+
+    main.innerHTML = `
+
+        <section class="sf-page">
+
+            <header class="sf-banner">
+
+                <small>
+                    ECO EXPLORER / SMART SAFETY
+                </small>
+
+                <h1>花東智慧防災中心</h1>
+
+                <p>
+                    環境風險認識 × 3D 災害模擬
+                    × 資料結構應用
+                </p>
+
+            </header>
+
+            <div class="sf-warning">
+                本平台為教學模擬，
+                並非即時災害預警或實際避難導航。
+            </div>
+
+
+            <!-- 子導覽列 -->
+
+            <div class="sf-subnav">
+
+                <button onclick="safetyTab(0)">
+                    ⚠️ 危險地帶
+                </button>
+
+                <button onclick="safetyTab(1)">
+                    🗺️ 風險地圖
+                </button>
+
+                <button onclick="safetyTab(2)">
+                    🌊 3D 災害模擬
+                </button>
+
+                <button onclick="safetyTab(3)">
+                    💻 防災演算法
+                </button>
+
+            </div>
+
+
+            <!-- 01 危險地帶 -->
+
+            <div id="sfPanel0" class="sf-card">
+
+                <h2>花東危險地帶圖鑑</h2>
+
+                <p>
+                    認識花蓮與臺東的潛在環境風險。
+                </p>
+
+                <div class="sf-tools">
+
+                    <select id="sfRegion"
+                            onchange="safetyCards()">
+
+                        <option>全部</option>
+                        <option>花蓮</option>
+                        <option>台東</option>
+
+                    </select>
+
+                    <select id="sfLevel"
+                            onchange="safetyCards()">
+
+                        <option>全部</option>
+                        <option>高</option>
+                        <option>中</option>
+                        <option>較低</option>
+
+                    </select>
+
+                </div>
+
+                <div id="sfCards"
+                     class="sf-grid"></div>
+
+            </div>
+
+
+            <!-- 02 風險地圖 -->
+
+            <div id="sfPanel1"
+                 class="sf-card" hidden>
+
+                <h2>花東潛在風險地圖</h2>
+
+                <p>
+                    標記為教學案例的近似位置，
+                    並非實際危險區域邊界。
+                </p>
+
+                <div id="sfMap"
+                     style="height:550px"></div>
+
+                <p>
+                    🔴 高　🟠 中　🟢 較低
+                    （教學分數）
+                </p>
+
+            </div>
+
+
+            <!-- 03 立體災害模擬 -->
+
+            <div id="sfPanel2" hidden>
+
+                <div id="ecoSim"></div>
+
+            </div>
+
+
+            <!-- 04 防災演算法 -->
+
+            <div id="sfPanel3" hidden>
+
+                <div class="sf-card">
+
+                    <h2>
+                        Priority Queue 與 Max Heap
+                    </h2>
+
+                    <p>
+                        優先處理分數最高的模擬案例。
+                    </p>
+
+                    <div class="sf-tools">
+
+                        <button onclick="safetyPop()">
+                            取出最高優先案例
+                        </button>
+
+                        <button onclick="safetyResetHeap()">
+                            重設佇列
+                        </button>
+
+                    </div>
+
+                    <div id="sfHeap"></div>
+
+                    <div id="sfHandled"></div>
+
+                    <p>
+                        插入與取出：O(log n)
+                        ｜查看根節點：O(1)
+                    </p>
+
+                </div>
+
+
+                <div class="sf-card">
+
+                    <h2>
+                        Dijkstra 封閉節點避讓模擬
+                    </h2>
+
+                    <p>
+                        觀察道路封閉後，
+                        最短路徑如何重新計算。
+                    </p>
+
+                    <label>
+
+                        <input id="sfClosed"
+                               type="checkbox"
+                               onchange="safetyRoute()">
+
+                        模擬封閉 C 節點
+
+                    </label>
+
+                    <div id="sfRoute"></div>
+
+                    <p>
+                        本路網為虛構教學案例。
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- 官方防災資訊 -->
+
+            <div class="sf-card">
+
+                <h2>官方防災資訊</h2>
+
+                <p>
+                    實際出遊前請查詢最新官方公告。
+                </p>
+
+                <div class="sf-tools">
+
+                    <a href="https://www.cwa.gov.tw/"
+                       target="_blank"
+                       rel="noopener">
+                        中央氣象署
+                    </a>
+
+                    <a href="https://www.thb.gov.tw/"
+                       target="_blank"
+                       rel="noopener">
+                        公路局
+                    </a>
+
+                    <a href="https://www.nfa.gov.tw/"
+                       target="_blank"
+                       rel="noopener">
+                        消防署
+                    </a>
+
+                    <a href="https://www.ncdr.nat.gov.tw/"
+                       target="_blank"
+                       rel="noopener">
+                        國家災害防救科技中心
+                    </a>
+
+                </div>
+
+                <p>緊急救援：119</p>
+
+            </div>
+
+        </section>
+
+    `;
+
+    safetyCards();
+
+    safetyResetHeap();
+
+    safetyRoute();
+
+    safetyTab(0);
+
 }
+
 function safetyCards(){const r=$('sfRegion').value,l=$('sfLevel').value;const h=new SafetyMaxHeap();safetyHazards.filter(x=>(r==='全部'||r===x.region)&&(l==='全部'||l===safetyLevel(x.score))).forEach(x=>h.push(x));let rows=[];while(h.items.length){const x=h.pop();rows.push(`<article class="sf-item"><strong>${x.name}</strong><small>${x.region}｜${x.type}</small><b style="color:${safetyColor(x.score)}">模擬 ${x.score}/100 · ${safetyLevel(x.score)}</b><p>${x.advice}</p></article>`);}$('sfCards').innerHTML=rows.join('')||'無符合案例';}
 function safetyResetHeap(){safetyHeap=new SafetyMaxHeap();safetyHandled=[];safetyHazards.forEach(x=>safetyHeap.push(x));safetyDrawHeap();}
 function safetyPop(){const x=safetyHeap.pop();if(x)safetyHandled.push(x);safetyDrawHeap();}
