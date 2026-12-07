@@ -56,7 +56,6 @@ function go(i) {
     destroyMap();
     historyStack = [];
     page = i;
-    render();
     window.scrollTo(0, 0);
 }
 
@@ -118,7 +117,7 @@ function renderNav() {
                 `).join("")}
 
             </div>
-
+    render();
         ` : ""}
 
     `;
