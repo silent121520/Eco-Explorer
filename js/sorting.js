@@ -66,17 +66,32 @@ function sortingPage() {
                 <small>ECO EXPLORER / ALGORITHM LAB</small>
                 <h1>智慧景點排序與演算法實驗室</h1>
                 <p>
-                    結合東部景點探索，
-                    學習資料排序與演算法的運作原理。
+                    依照旅遊需求自動整理花東景點，減少人工排行程的時間，
+                    並觀察排序演算法如何完成工作。
                 </p>
             </div>
             <div class="sl-card">
-                <h2>01　排序設定</h2>
+                <h2>01　選擇旅遊目的</h2>
+                <p>選擇需求，系統將自動設定排序條件。也可以手動調整下方參數。</p>
+                <div class="sl-settings">
+                    <label>旅遊目的
+                        <select id="slGoal" onchange="sortApplyGoal()">
+                            <option value="north">從花蓮一路玩到台東</option>
+                            <option value="south">從台東一路玩到花蓮</option>
+                            <option value="near">優先探索距離花蓮市較近的景點</option>
+                            <option value="name">依景點名稱整理資料</option>
+                            <option value="number">自訂數字排序練習</option>
+                            <option value="custom">手動設定排序條件</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="slGoalNote" class="sl-note"></p>
+                <h3>排序設定</h3>
                 <div class="sl-settings">
                     <label>
                         資料模式
                         <select id="slMode"
-                                onchange="sortChangeMode()">
+                                onchange="sortManualMode()">
                             <option value="spot">
                                 智慧景點排序
                             </option>
@@ -100,7 +115,7 @@ function sortingPage() {
                     <label id="slFieldBox">
                         排序依據
                         <select id="slField"
-                                onchange="sortPrepare()">
+                                onchange="sortManualCondition()">
                             <option value="lat">
                                 景點緯度
                             </option>
@@ -115,7 +130,7 @@ function sortingPage() {
                     <label>
                         排序方向
                         <select id="slDirection"
-                                onchange="sortPrepare()">
+                                onchange="sortManualCondition()">
                             <option value="desc">
                                 由大到小
                             </option>
@@ -251,7 +266,39 @@ function sortingPage() {
     `;
     sortLab.mode = "spot";
     sortLab.view = "bar";
-    sortLoadData();
+    sortLab.data = [];
+    sortApplyGoal();
+}
+const sortGoals = {
+    north: ["spot", "lat", "desc", "依緯度由北到南整理景點，不代表最短道路路線。"],
+    south: ["spot", "lat", "asc", "依緯度由南到北整理景點，不代表最短道路路線。"],
+    near: ["spot", "distance", "asc", "優先排列距離花蓮市中心較近的景點，距離為直線距離。"],
+    name: ["spot", "name", "asc", "依中文語系名稱順序整理景點。"],
+    number: ["number", "lat", "asc", "輸入數字後觀察排序過程。"]
+};
+function sortApplyGoal() {
+    const goal = sortGoals[$("slGoal").value];
+    if (!goal) {
+        $("slGoalNote").textContent = "請自行選擇排序條件。";
+        return;
+    }
+    const changed = sortLab.mode !== goal[0];
+    $("slMode").value = goal[0];
+    $("slField").value = goal[1];
+    $("slDirection").value = goal[2];
+    $("slGoalNote").textContent = goal[3];
+    if (changed || !sortLab.data.length) sortChangeMode();
+    else sortPrepare();
+}
+function sortManualCondition() {
+    $("slGoal").value = "custom";
+    $("slGoalNote").textContent = "目前使用手動排序條件。";
+    sortPrepare();
+}
+function sortManualMode() {
+    $("slGoal").value = "custom";
+    $("slGoalNote").textContent = "目前使用手動排序條件。";
+    sortChangeMode();
 }
 // 切換資料模式
 function sortChangeMode() {
