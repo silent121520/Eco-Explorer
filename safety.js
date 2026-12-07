@@ -44,7 +44,7 @@ function safetyPage() {
                     🌊 3D 災害模擬
                 </button>
                 <button onclick="safetyTab(3)">
-                    💻 防災演算法
+                    🚨 智慧防災調度
                 </button>
             </div>
             <!-- 01 危險地帶 -->
@@ -94,20 +94,21 @@ function safetyPage() {
             <div id="sfPanel3" hidden>
                 <div class="sf-card">
                     <h2>
-                        Priority Queue 與 Max Heap
+                        災害事件自動調度
                     </h2>
                     <p>
-                        優先處理分數最高的模擬案例。
+                        假設觀光管理人員同時收到多件災害通報，系統依教學風險分數自動安排優先順序。每次分派一件任務，並更新待處理清單。
                     </p>
                     <div class="sf-tools">
                         <button onclick="safetyPop()">
-                            取出最高優先案例
+                            自動分派下一件任務
                         </button>
                         <button onclick="safetyResetHeap()">
                             重設佇列
                         </button>
                     </div>
-                    <div id="sfHeap"></div>
+                    <div id="sfDispatch"></div>
+                    <details open><summary>查看 Max Heap 運作結構</summary><div id="sfHeap"></div></details>
                     <div id="sfHandled"></div>
                     <p>
                         插入與取出：O(log n)
@@ -116,11 +117,10 @@ function safetyPage() {
                 </div>
                 <div class="sf-card">
                     <h2>
-                        Dijkstra 封閉節點避讓模擬
+                        道路中斷自動改道
                     </h2>
                     <p>
-                        觀察道路封閉後，
-                        最短路徑如何重新計算。
+                        假設遊客從 A 出發前往 F，途中道路因災害中斷。勾選封閉節點，系統會立即重新計算可通行的最低成本路線（Dijkstra）。
                     </p>
 <h3>選擇模擬封閉節點</h3>
 <div style="display:flex;
@@ -142,7 +142,7 @@ function safetyPage() {
 </button>
                     <div id="sfRoute"></div>
                     <p>
-                        本路網為虛構教學案例。
+                        本路網為虛構教學案例，數字代表模擬通行成本，非實際公里或分鐘。
                     </p>
                 </div>
             </div>
@@ -186,7 +186,7 @@ function safetyPage() {
 function safetyCards(){const r=$('sfRegion').value,l=$('sfLevel').value;const h=new SafetyMaxHeap();safetyHazards.filter(x=>(r==='全部'||r===x.region)&&(l==='全部'||l===safetyLevel(x.score))).forEach(x=>h.push(x));let rows=[];while(h.items.length){const x=h.pop();rows.push(`<article class="sf-item"><strong>${x.name}</strong><small>${x.region}｜${x.type}</small><b style="color:${safetyColor(x.score)}">模擬 ${x.score}/100 · ${safetyLevel(x.score)}</b><p>${x.advice}</p></article>`);}$('sfCards').innerHTML=rows.join('')||'無符合案例';}
 function safetyResetHeap(){safetyHeap=new SafetyMaxHeap();safetyHandled=[];safetyHazards.forEach(x=>safetyHeap.push(x));safetyDrawHeap();}
 function safetyPop(){const x=safetyHeap.pop();if(x)safetyHandled.push(x);safetyDrawHeap();}
-function safetyDrawHeap(){const a=safetyHeap.items;let rows=[];for(let i=0,level=0;i<a.length;level++){const count=2**level;rows.push(`<div class="sf-heap-row">${a.slice(i,i+count).map(x=>`<div class="sf-node" style="border-color:${safetyColor(x.score)}"><b>${x.score}</b><small>${x.name}</small></div>`).join('')}</div>`);i+=count;}$('sfHeap').innerHTML=rows.join('')||'佇列已空';$('sfHandled').textContent='已取出：'+(safetyHandled.map(x=>`${x.name} (${x.score})`).join(' → ')||'尚無');}
+function safetyDrawHeap(){const a=safetyHeap.items;let rows=[];for(let i=0,level=0;i<a.length;level++){const count=2**level;rows.push(`<div class="sf-heap-row">${a.slice(i,i+count).map(x=>`<div class="sf-node" style="border-color:${safetyColor(x.score)}"><b>${x.score}</b><small>${x.name}</small></div>`).join('')}</div>`);i+=count;}$('sfHeap').innerHTML=rows.join('')||'佇列已空';$('sfDispatch').innerHTML = `<div class="sf-tools"><strong>待分派：${a.length} 件</strong><strong>已分派：${safetyHandled.length} 件</strong></div><p>下一件任務：${a.length ? a[0].name+'｜'+a[0].type+'｜'+a[0].score+' 分' : '全部任務已分派'}</p><p>最近分派：${safetyHandled.length ? safetyHandled[safetyHandled.length-1].name : '尚無'}</p><small>分派不代表救援完成；分數僅供演算法教學。</small>`;$('sfHandled').textContent='分派紀錄：'+(safetyHandled.map(x=>`${x.name} (${x.score})`).join(' → ')||'尚無');}
 const safetyEdges=[['A','B',2],['B','C',2],['C','F',2],['A','D',3],['D','E',3],['E','F',3],['B','E',5]];
 function safetyDijkstra(closed) {
     // 起點或終點封閉，直接回傳無路徑
@@ -252,6 +252,7 @@ function safetyRoute() {
     // 執行 Dijkstra
     // 如果起點或終點封閉，直接判定無路徑
     const r = safetyDijkstra(closed);
+    const original = safetyDijkstra(new Set());
     // 保留原本的節點位置
     const pos = {
         A: [30, 90],
@@ -336,8 +337,13 @@ function safetyRoute() {
             ${r.path.join(" → ") || "無可通行路徑"}
         </p>
         <p>
-            路徑權重：
-            ${r.path.length ? r.cost : "—"}
+            原始路線：${original.path.join(" → ")}（成本 ${original.cost}）
+        </p><p>
+            目前通行成本：${r.path.length ? r.cost : "無可通行路線"}
+        </p><p>
+            成本增加：${r.path.length ? r.cost-original.cost : "無法比較"}
+        </p><p style="font-weight:bold;color:${r.path.length ? "#176b58" : "#b93838"}">
+            ${!r.path.length ? "無可通行路線，請停止本次模擬行程。" : r.path.join() === original.path.join() ? "原始路線仍可通行。" : "已自動重新規劃替代路線。"}
         </p>
     `;
 }
