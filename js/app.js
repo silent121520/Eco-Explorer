@@ -1708,14 +1708,138 @@ function collection() {
     main.innerHTML = `
         <h2>♥ 我的收藏</h2>
 
-        <div class="grid">
+        
+<div class="card eco-trip">
 
-            ${[...fav]
-                .filter(id => spots[id])
-                .map(id => card(spots[id]))
-                .join("") || '<p>尚無收藏景點</p>'}
+    <h2>🧭 智慧旅遊行程規劃</h2>
+
+    <p>使用 Linked List 建立個人化花東旅遊行程。</p>
+
+
+    <div class="eco-trip-stats">
+
+        <div>
+            <span>行程景點</span>
+            <strong>${trip.length} 個</strong>
+        </div>
+
+        <div>
+            <span>累計直線距離</span>
+            <strong>${tripDistance().toFixed(1)} km</strong>
+        </div>
+
+    </div>
+
+
+    <div class="tools">
+
+        <select id="tripSpot">
+            ${spotOptions()}
+        </select>
+
+        <button onclick="add(Number($('tripSpot').value))">
+            加入景點
+        </button>
+
+    </div>
+
+
+    <div class="tools">
+
+        <button onclick="sortTrip('south')">
+            ↓ 由北到南
+        </button>
+
+        <button onclick="sortTrip('north')">
+            ↑ 由南到北
+        </button>
+
+        <button class="eco-trip-delete"
+                onclick="clearTrip()">
+            清除全部行程
+        </button>
+
+    </div>
+
+
+    <h3>我的旅遊行程</h3>
+
+
+    ${trip.map((id, index) => `
+
+        <div class="eco-trip-row">
+
+            <div class="eco-trip-number">
+                ${index + 1}
+            </div>
+
+            <div class="eco-trip-name">
+
+                <strong>${spots[id].name}</strong>
+
+                <small>
+                    ${spots[id].region}｜
+                    ${spots[id].type}
+                </small>
+
+            </div>
+
+            <div class="eco-trip-actions">
+
+                <button
+                    onclick="moveTrip(${index}, -1)"
+                    ${index === 0 ? "disabled" : ""}>
+                    ↑
+                </button>
+
+                <button
+                    onclick="moveTrip(${index}, 1)"
+                    ${index === trip.length - 1
+                        ? "disabled" : ""}>
+                    ↓
+                </button>
+
+                <button onclick="detail(${id})">
+                    詳細
+                </button>
+
+                <button onclick="openSpotMap(${id})">
+                    地圖
+                </button>
+
+                <button
+                    class="eco-trip-delete"
+                    onclick="removeTrip(${index})">
+                    刪除
+                </button>
+
+            </div>
 
         </div>
+
+    `).join("") || "<p>尚未加入任何景點</p>"}
+
+
+    <h3>Linked List 行程結構</h3>
+
+    <div class="eco-trip-chain">
+
+        ${trip.map(id => `
+            <span class="node">
+                ${spots[id].name}
+            </span>
+        `).join(" → ") || "尚未建立行程"}
+
+    </div>
+
+    <p class="muted">
+        行程會自動儲存在目前瀏覽器。
+        距離為景點間的近似直線距離，
+        並非實際道路行駛距離。
+    </p>
+
+</div>
+
 
         <div class="card">
 
