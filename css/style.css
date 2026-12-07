@@ -1558,3 +1558,454 @@ summary {
 }
 .sf-page{max-width:1200px;margin:auto;color:#23483c}.sf-banner{position:static;background:#123e35;color:white;padding:28px;border-radius:16px}.sf-banner h1{color:white;margin:10px 0}.sf-warning{background:#fff2d9;color:#704b12;padding:16px;border-radius:10px;margin:16px 0}.sf-card{background:white;border:1px solid #dce8df;border-radius:16px;padding:22px;margin:18px 0}.sf-card h2{color:#176b58;margin-top:0}.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.sf-item{border:1px solid #dce8df;border-radius:12px;padding:15px;display:grid;gap:8px}.sf-item p{margin:0;line-height:1.6}.sf-tools{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.sf-tools a{color:#176b58;padding:8px}.sf-heap-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}.sf-node{border:2px solid;border-radius:10px;padding:8px;display:grid;text-align:center;min-width:70px}.sf-node b{font-size:20px}.sf-node small{font-size:12px}.sf-card label{display:block;margin:12px 0}.sf-card input[type=range]{display:block;width:100%;accent-color:#176b58}.sf-track{height:16px;background:#edf3ee;border-radius:8px;overflow:hidden;margin:10px 0}.sf-track div{height:100%}#sfMap{height:450px;border-radius:12px}#sfHandled{overflow-wrap:anywhere;line-height:1.7}@media(max-width:600px){.sf-card{padding:14px}#sfMap{height:340px}}
 
+/* =================================
+   Eco Explorer 新版首頁與導覽
+================================= */
+
+.eco-home,
+.eco-home * {
+    box-sizing: border-box;
+}
+
+
+/* 主導覽列 */
+
+#nav {
+    display: block;
+    padding: 10px 15px;
+}
+
+.eco-main-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.eco-main-nav .eco-nav-btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    background: #24594c;
+    color: white;
+    border: 1px solid #397365;
+    transition: 0.2s;
+}
+
+.eco-main-nav .eco-nav-btn:hover,
+.eco-main-nav .eco-nav-btn.active {
+    background: #ffffff;
+    color: #176b58;
+}
+
+
+/* 第二層導覽 */
+
+.eco-sub-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #e5f2e9;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 12px;
+}
+
+.eco-sub-nav button {
+    background: transparent;
+    color: #176b58;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+}
+
+.eco-sub-nav button:hover,
+.eco-sub-nav button.active {
+    background: #176b58;
+    color: white;
+}
+
+
+/* 首頁主視覺 */
+
+.eco-home-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 65px 45px;
+    min-height: 380px;
+    border-radius: 24px;
+    background:
+        radial-gradient(
+            circle at 90% 20%,
+            #408b78,
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #103b32,
+            #176b58
+        );
+    color: white;
+}
+
+.eco-home-hero::after {
+    content: "🌿";
+    position: absolute;
+    right: 25px;
+    bottom: -35px;
+    font-size: 240px;
+    opacity: 0.12;
+    pointer-events: none;
+}
+
+.eco-home-eyebrow {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #b7ded0;
+    margin-bottom: 20px;
+}
+
+.eco-home-hero h1 {
+    color: white;
+    font-size: clamp(36px, 5vw, 65px);
+    line-height: 1.25;
+    margin: 0 0 20px;
+}
+
+.eco-home-hero p {
+    max-width: 600px;
+    color: #d9eee4;
+    line-height: 1.9;
+    font-size: 17px;
+}
+
+.eco-home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.eco-home-actions button {
+    padding: 14px 24px;
+    border-radius: 10px;
+    background: white;
+    color: #176b58;
+    font-weight: bold;
+}
+
+.eco-home-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.eco-home-tags span {
+    padding: 7px 13px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+
+/* 首頁統計卡片 */
+
+.eco-home-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 24px 0 40px;
+}
+
+.eco-home-stats > div {
+    background: white;
+    border: 1px solid #dce9df;
+    border-radius: 16px;
+    padding: 22px 12px;
+    text-align: center;
+}
+
+.eco-home-stats span {
+    display: block;
+    font-size: 28px;
+}
+
+.eco-home-stats strong {
+    display: block;
+    font-size: 36px;
+    color: #176b58;
+    margin-top: 8px;
+}
+
+.eco-home-stats p {
+    font-size: 14px;
+    color: #657c70;
+    margin: 5px 0;
+}
+
+
+/* 區塊標題 */
+
+.eco-section-title {
+    text-align: center;
+    margin: 48px 0 25px;
+}
+
+.eco-section-title small {
+    color: #6b9784;
+    letter-spacing: 3px;
+    font-size: 12px;
+}
+
+.eco-section-title h2 {
+    font-size: 30px;
+    color: #123e35;
+    margin: 12px 0;
+}
+
+.eco-section-title p {
+    color: #71857a;
+}
+
+
+/* 三大主題 */
+
+.eco-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.eco-theme-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: white;
+    border-radius: 18px;
+    border: 1px solid #dce9df;
+    box-shadow: 0 5px 18px rgba(20,60,40,0.06);
+    transition: transform 0.25s,
+                box-shadow 0.25s;
+}
+
+.eco-theme-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(20,60,40,0.12);
+}
+
+.eco-theme-cover {
+    position: relative;
+    height: 175px;
+    padding: 18px;
+    color: white;
+    overflow: hidden;
+}
+
+.eco-theme-cover span {
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.eco-theme-cover > div {
+    text-align: center;
+    font-size: 85px;
+    margin-top: 12px;
+}
+
+.eco-cover-nature {
+    background: linear-gradient(
+        135deg, #123e35, #58a67e
+    );
+}
+
+.eco-cover-travel {
+    background: linear-gradient(
+        135deg, #17485f, #66a9b7
+    );
+}
+
+.eco-cover-safety {
+    background: linear-gradient(
+        135deg, #51432d, #c49b60
+    );
+}
+
+.eco-theme-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px;
+}
+
+.eco-theme-body h2 {
+    color: #123e35;
+    margin: 0 0 12px;
+    font-size: 25px;
+}
+
+.eco-theme-body p {
+    color: #687c72;
+    font-size: 15px;
+    line-height: 1.8;
+    min-height: 54px;
+}
+
+.eco-theme-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 15px 0 20px;
+}
+
+.eco-theme-links button {
+    background: #edf5ef;
+    color: #176b58;
+    border: none;
+    padding: 12px 5px;
+    border-radius: 8px;
+    font-size: 13px;
+    white-space: normal;
+}
+
+.eco-theme-links button:hover {
+    background: #d8eadd;
+}
+
+.eco-theme-enter {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    background: #176b58;
+    color: white;
+    margin-top: auto;
+}
+
+.eco-home-more {
+    text-align: center;
+    margin: 25px 0 40px;
+}
+
+
+/* 資料結構介紹 */
+
+.eco-learning {
+    background: #123e35;
+    color: white;
+    border-radius: 20px;
+    padding: 35px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.eco-learning small {
+    color: #9bc8b5;
+    letter-spacing: 3px;
+}
+
+.eco-learning h2 {
+    color: white;
+    font-size: 30px;
+}
+
+.eco-learning p {
+    color: #d6e9df;
+    line-height: 1.8;
+}
+
+.eco-learning-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.eco-learning-tags span {
+    padding: 8px 15px;
+    border: 1px solid #629384;
+    border-radius: 20px;
+    color: #d9eee4;
+    background: #24594c;
+    font-size: 13px;
+}
+
+.eco-learning button {
+    background: white;
+    color: #176b58;
+}
+
+.eco-home-notice {
+    text-align: center;
+    font-size: 12px;
+    color: #819087;
+    line-height: 1.8;
+    margin: 25px 0;
+}
+
+
+/* 平板版 */
+
+@media (max-width: 1000px) {
+
+    .eco-theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+/* 手機版 */
+
+@media (max-width: 650px) {
+
+    .eco-main-nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .eco-main-nav .eco-nav-btn {
+        padding: 10px 8px;
+        font-size: 14px;
+    }
+
+    .eco-sub-nav button {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .eco-home-hero {
+        padding: 35px 22px;
+        min-height: auto;
+        border-radius: 16px;
+    }
+
+    .eco-home-hero h1 {
+        font-size: 38px;
+    }
+
+    .eco-home-hero p {
+        font-size: 15px;
+    }
+
+    .eco-home-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .eco-theme-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .eco-section-title h2 {
+        font-size: 25px;
+    }
+
+    .eco-learning {
+        padding: 25px 18px;
+    }
+
+}
+
