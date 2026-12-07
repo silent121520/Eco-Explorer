@@ -2009,3 +2009,126 @@ summary {
 
 }
 
+/* ===================================
+   智慧旅遊行程規劃
+=================================== */
+
+.eco-trip {
+    border-top: 5px solid #176b58;
+}
+
+.eco-trip h2 {
+    color: #176b58;
+}
+
+.eco-trip-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.eco-trip-stats > div {
+    background: #e5f2e9;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.eco-trip-stats span {
+    display: block;
+    color: #687c72;
+    font-size: 14px;
+}
+
+.eco-trip-stats strong {
+    display: block;
+    color: #176b58;
+    font-size: 28px;
+    margin-top: 8px;
+}
+
+.eco-trip-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    background: #ffffff;
+    border: 1px solid #dce9df;
+    border-radius: 12px;
+}
+
+.eco-trip-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #176b58;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.eco-trip-name {
+    flex: 1;
+    min-width: 120px;
+}
+
+.eco-trip-name strong {
+    color: #123e35;
+    font-size: 17px;
+}
+
+.eco-trip-name small {
+    display: block;
+    color: #75847c;
+    margin-top: 5px;
+}
+
+.eco-trip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.eco-trip-actions button {
+    padding: 8px 12px;
+}
+
+.eco-trip button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.eco-trip .eco-trip-delete {
+    background: #b93838;
+    color: white;
+}
+
+.eco-trip-chain {
+    background: #f3f7f3;
+    padding: 20px;
+    border-radius: 12px;
+    line-height: 3;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+
+    .eco-trip-actions {
+        width: 100%;
+    }
+
+    .eco-trip-stats strong {
+        font-size: 22px;
+    }
+
+    .eco-trip-row {
+        padding: 12px;
+    }
+
+}
+
