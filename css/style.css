@@ -1613,54 +1613,6 @@ summary {
     margin: 25px 0 40px;
 }
 
-/* 資料結構介紹 */
-
-.eco-learning {
-    background: #123e35;
-    color: white;
-    border-radius: 20px;
-    padding: 35px;
-    text-align: center;
-    margin-top: 40px;
-}
-
-.eco-learning small {
-    color: #9bc8b5;
-    letter-spacing: 3px;
-}
-
-.eco-learning h2 {
-    color: white;
-    font-size: 30px;
-}
-
-.eco-learning p {
-    color: #d6e9df;
-    line-height: 1.8;
-}
-
-.eco-learning-tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin: 25px 0;
-}
-
-.eco-learning-tags span {
-    padding: 8px 15px;
-    border: 1px solid #629384;
-    border-radius: 20px;
-    color: #d9eee4;
-    background: #24594c;
-    font-size: 13px;
-}
-
-.eco-learning button {
-    background: white;
-    color: #176b58;
-}
-
 .eco-home-notice {
     text-align: center;
     font-size: 12px;
@@ -1724,11 +1676,6 @@ summary {
     .eco-section-title h2 {
         font-size: 25px;
     }
-
-    .eco-learning {
-        padding: 25px 18px;
-    }
-
 }
 
 /* ===================================
