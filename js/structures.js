@@ -1,93 +1,81 @@
 
-// ========================
 // Stack 堆疊
-// ========================
-
 let historyStack = [];
 
-// ========================
 // Queue 佇列
-// ========================
-
 let queue = [];
 
-// ========================
-// Set 集合
-// ========================
+// localStorage 共用讀取函式
+function readEcoIds(key) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(key) || "[]"
+        );
 
-let fav = new Set();
+        return Array.isArray(saved)
+            ? saved.filter(id => Number.isInteger(id) && spots[id])
+            : [];
 
-try {
-    const saved = JSON.parse(
-        localStorage.getItem("ecoFav") || "[]"
-    );
-
-    if (Array.isArray(saved)) {
-        fav = new Set(saved.filter(id =>
-            Number.isInteger(id) && spots[id]
-        ));
+    } catch (error) {
+        console.warn(error);
+        return [];
     }
-} catch (error) {
-    console.warn(error);
 }
 
-function saveFavorites() {
+// localStorage 共用儲存函式
+function saveEcoIds(key, ids) {
     try {
-        localStorage.setItem(
-            "ecoFav", JSON.stringify([...fav])
-        );
+        localStorage.setItem(key, JSON.stringify(ids));
     } catch (error) {
         console.warn(error);
     }
 }
 
-// ========================
-// Hash Map
-// ========================
+// Set 集合：景點收藏
+let fav = new Set(readEcoIds("ecoFav"));
 
+function saveFavorites() {
+    saveEcoIds("ecoFav", [...fav]);
+}
+
+// Hash Map：景點名稱搜尋
 const hash = new Map(
     spots.map(s => [s.name, s])
 );
 
-// ========================
-// Linked List 鏈結串列
-// ========================
-
+// Linked List 節點
 class ListNode {
-
     constructor(id) {
         this.id = id;
         this.next = null;
     }
 }
 
+// Linked List 鏈結串列
 class LinkedList {
-
     constructor() {
         this.head = null;
         this.tail = null;
         this.size = 0;
     }
 
+    // 新增節點
     append(id) {
         const node = new ListNode(id);
 
-        if (!this.head) {
-            this.head = node;
-            this.tail = node;
-        } else {
+        if (this.tail) {
             this.tail.next = node;
-            this.tail = node;
+        } else {
+            this.head = node;
         }
 
+        this.tail = node;
         this.size++;
     }
 
+    // 刪除指定位置的節點
     remove(index) {
-
-        if (index < 0 || index >= this.size) {
-            return;
-        }
+        if (index < 0 || index >= this.size) return;
 
         let current = this.head;
         let previous = null;
@@ -110,119 +98,55 @@ class LinkedList {
         this.size--;
     }
 
+    // 轉換成陣列
     toArray() {
         const result = [];
-        let current = this.head;
 
-        while (current) {
-            result.push(current.id);
-            current = current.next;
+        for (let node = this.head; node; node = node.next) {
+            result.push(node.id);
         }
 
         return result;
     }
+
+    // 清空鏈結串列
+    clear() {
+        this.head = this.tail = null;
+        this.size = 0;
+    }
 }
 
+// 建立旅遊行程
 const itinerary = new LinkedList();
 
 // 儲存旅遊行程
 function saveItinerary() {
-    try {
-        localStorage.setItem(
-            "ecoItinerary",
-            JSON.stringify(itinerary.toArray())
-        );
-    } catch (error) {
-        console.warn(error);
-    }
+    saveEcoIds("ecoItinerary", itinerary.toArray());
 }
 
-// 讀取上一次的旅遊行程
+// 讀取旅遊行程
 function loadItinerary() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem("ecoItinerary") || "[]"
-        );
+    itinerary.clear();
 
-        if (Array.isArray(saved)) {
-            saved.forEach(id => {
-                if (Number.isInteger(id) && spots[id]) {
-                    itinerary.append(id);
-                }
-            });
-        }
-    } catch (error) {
-        console.warn(error);
-    }
+    readEcoIds("ecoItinerary").forEach(id =>
+        itinerary.append(id)
+    );
 }
 
 // 依照新順序重建 Linked List
 function rebuildItinerary(ids) {
-
-    itinerary.head = null;
-    itinerary.tail = null;
-    itinerary.size = 0;
+    itinerary.clear();
 
     ids.forEach(id => itinerary.append(id));
 
     saveItinerary();
 }
 
+// 初始化旅遊行程，只執行一次
 loadItinerary();
 
-
-// 儲存旅遊行程
-function saveItinerary() {
-    try {
-        localStorage.setItem(
-            "ecoItinerary",
-            JSON.stringify(itinerary.toArray())
-        );
-    } catch (error) {
-        console.warn(error);
-    }
-}
-
-// 讀取上一次的旅遊行程
-function loadItinerary() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem("ecoItinerary") || "[]"
-        );
-
-        if (Array.isArray(saved)) {
-            saved.forEach(id => {
-                if (Number.isInteger(id) && spots[id]) {
-                    itinerary.append(id);
-                }
-            });
-        }
-    } catch (error) {
-        console.warn(error);
-    }
-}
-
-// 依照新順序重建 Linked List
-function rebuildItinerary(ids) {
-
-    itinerary.head = null;
-    itinerary.tail = null;
-    itinerary.size = 0;
-
-    ids.forEach(id => itinerary.append(id));
-
-    saveItinerary();
-}
-
-loadItinerary();
-
-
-// ========================
 // Tree 樹狀資料結構
-// ========================
-
 class TreeNode {
-
     constructor(name) {
         this.name = name;
         this.children = [];
@@ -233,24 +157,22 @@ class TreeNode {
     }
 }
 
+// 建立生態分類樹
 const speciesTree = new TreeNode("東部生態");
 
 groups.forEach(group => {
-
     const branch = new TreeNode(group);
 
     species
         .filter(s => s[1] === group)
-        .forEach(s => {
-            branch.add(new TreeNode(s[0]));
-        });
+        .forEach(s => branch.add(new TreeNode(s[0])));
 
     speciesTree.add(branch);
 });
 
+// 遞迴顯示分類樹
 function renderTree(node) {
-
-    if (node.children.length === 0) {
+    if (!node.children.length) {
         return `<p>↳ ${node.name}</p>`;
     }
 
