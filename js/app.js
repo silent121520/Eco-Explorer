@@ -1077,14 +1077,28 @@ function displayRoute(algorithm, start, end) {
 // ========================
 // 收藏與自訂行程
 // ========================
+let collectionView = "trip";
+function openCollection(view) {
+    if (!["trip", "favorites", "queue"].includes(view)) return;
+    collectionView = view;
+    if (page !== 5) go(5);
+    else render();
+}
 function collection() {
     const trip = itinerary.toArray();
     main.innerHTML = `
+        <h2>🧭 我的旅遊管理中心</h2>
+        <p>集中管理旅遊行程、收藏及待探索景點。</p>
+        <div class="tools" role="group" aria-label="旅遊管理分類">
+            ${[["trip","我的行程",trip.length],["favorites","我的收藏",fav.size],["queue","待探索清單",queue.length]].map(([key,label,count]) => `<button aria-pressed="${collectionView===key}" ${collectionView===key?'disabled':''} onclick="openCollection('${key}')">${label} (${count})</button>`).join("")}
+        </div>
+        ${collectionView === "favorites" ? `
         <h2>♥ 我的收藏</h2>
         <div class="grid">${[...fav].map(id => spots[id]).filter(Boolean).map(card).join("") || "<p>尚未收藏景點</p>"}</div>
+        ` : collectionView === "trip" ? `
 <div class="card eco-trip">
-    <h2>🧭 智慧旅遊行程規劃</h2>
-    <p>使用 Linked List 建立個人化花東旅遊行程。</p>
+    <h2>🧭 我的旅遊行程</h2>
+    <p>調整景點順序，系統會自動更新距離、地圖與風險分析。<button onclick="go(7)">自動規劃新行程</button></p>
     <div class="eco-trip-stats">
         <div>
             <span>行程景點</span>
@@ -1167,7 +1181,7 @@ function collection() {
     地圖連線為景點間的直線示意，
     並非實際道路導航。
 </p>
-    <h3>Linked List 行程結構</h3>
+    <details><summary>查看 Linked List 行程結構</summary>
     <div class="eco-trip-chain">
         ${trip.map(id => `
             <span class="node">
@@ -1175,6 +1189,7 @@ function collection() {
             </span>
         `).join(" → ") || "尚未建立行程"}
     </div>
+    </details>
     <p class="muted">
         行程會自動儲存在目前瀏覽器。
         距離為景點間的近似直線距離，
@@ -1187,8 +1202,9 @@ function collection() {
 </p>
 <div id="ecoTripHazards"></div>
 </div>
+        ` : `
         <div class="card">
-<h2>🌿 我的待探索清單（Queue）</h2>
+<h2>🌿 我的待探索清單</h2>
 <p>
     將想去的景點加入待探索清單，
     依照加入的先後順序完成探索。
@@ -1302,8 +1318,8 @@ ${completedQueue.map((id, index) => `
         ↻ 重新開始探索
     </button>
 </div>
-<div class="result">
-    <strong>💡 資料結構小知識</strong>
+<details class="result">
+    <summary>💡 Queue 資料結構小知識</summary>
     <p>
         Queue 就像排隊一樣，
         最先加入的景點會最先被完成。
@@ -1314,11 +1330,14 @@ ${completedQueue.map((id, index) => `
     <p>Enqueue：將景點加入清單尾端。</p>
     <p>Dequeue：將第一個景點移出清單。</p>
     <p>Peek：查看下一個要探索的景點。</p>
-</div>
+</details>
         </div>
+        `}
     `;
-    renderTripMap();
-    renderTripHazards();
+    if (collectionView === "trip") {
+        renderTripMap();
+        renderTripHazards();
+    }
 }
 // ========================
 // 統計與排序
@@ -1381,7 +1400,7 @@ function saveAutoPlan(replace) {
     if (replace && !confirm('確定取代原有行程？')) return;
     const ids = [...new Set([...(replace?[]:itinerary.toArray()), ...autoPlanIds])];
     rebuildItinerary(ids);
-    go(5);
+    openCollection("trip");
 }
 function autoSearchCompare() {
     const key = spots[Number($('apSearch').value)].name;
