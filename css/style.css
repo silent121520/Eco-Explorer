@@ -2132,3 +2132,54 @@ summary {
 
 }
 
+/* =====================================
+   智慧旅遊行程地圖
+===================================== */
+
+#ecoTripMap {
+    width: 100%;
+    height: 450px;
+    border-radius: 14px;
+    border: 1px solid #cbded2;
+    background: #e5f2e9;
+    margin: 15px 0;
+    z-index: 1;
+}
+
+.eco-trip-marker-wrapper {
+    background: transparent;
+    border: none;
+}
+
+.eco-trip-marker {
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
+    background: #176b58;
+    color: white;
+    border: 3px solid white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px #0004;
+}
+
+.eco-trip-map-legend {
+    background: #e5f2e9;
+    color: #176b58;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+}
+
+@media (max-width: 650px) {
+
+    #ecoTripMap {
+        height: 350px;
+    }
+
+}
+
