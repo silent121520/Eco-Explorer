@@ -478,8 +478,8 @@ function resetQueue() {
 // ========================
 function routePage() {
     main.innerHTML = `
-        <h2>🧭 Graph 路線演算法實驗室</h2>
-        <p>將景點視為 Node，景點間的連線視為 Edge。</p>
+        <h2>🧭 智慧路線規劃</h2>
+        <p>選擇出發景點、目的地及規劃目標，系統將自動搜尋教學路網中的路徑。</p>
         <div class="card">
             <h3>選擇起點與終點</h3>
             <div class="tools">
@@ -489,20 +489,24 @@ function routePage() {
                 <select id="b">${spotOptions(16)}</select>
             </div>
             <div class="tools">
-                <select id="alg">
-                    ${opts(["Dijkstra", "BFS", "DFS"])}
+                <label for="alg">規劃目標</label>
+                <select id="alg" onchange="routeGoalChanged()">
+                    <option value="Dijkstra">總距離最短（Dijkstra）</option>
+                    <option value="BFS">轉接次數最少（BFS）</option>
+                    <option value="DFS">深入探索連接關係（DFS）</option>
                 </select>
                 <select id="speed">
                     <option value="500">慢速展示</option>
                     <option value="180" selected>一般速度</option>
                     <option value="30">快速展示</option>
                 </select>
-                <button onclick="run()">開始動態搜尋</button>
+                <button onclick="run()">自動規劃路線</button>
                 <button onclick="compareRoutes()">
-                    比較三種演算法
+                    比較三種規劃結果
                 </button>
                 <button onclick="stopRun()">停止</button>
             </div>
+            <p id="routeGoalNote" class="muted">${routeGoalText("Dijkstra")}</p>
         </div>
         <div class="card">
             <div id="graph"></div>
@@ -512,7 +516,7 @@ function routePage() {
                 紅線：搜尋結果
             </p>
         </div>
-        <div class="result" id="out">等待搜尋</div>
+        <div class="result" id="out">請設定起點、終點與規劃目標，再按下自動規劃路線</div>
         <div id="comparison"></div>
         <div class="card">
             <h3>演算法說明</h3>
@@ -525,6 +529,20 @@ function routePage() {
             </small>
         </div>
     `;
+    draw([], []);
+}
+function routeGoalText(algorithm) {
+    return {
+        Dijkstra: "推薦：在目前教學路網中找出總權重最小的路徑。",
+        BFS: "適合比較轉接次數：找出邊數最少的路徑，不保證距離最短。",
+        DFS: "適合觀察探索過程：沿分支深入搜尋，不保證距離或邊數最少。"
+    }[algorithm];
+}
+function routeGoalChanged() {
+    token++;
+    $("routeGoalNote").textContent = routeGoalText($("alg").value);
+    $("comparison").innerHTML = "";
+    $("out").textContent = "規劃目標已更新，請重新規劃路線。";
     draw([], []);
 }
 // ========================
@@ -999,10 +1017,11 @@ async function run() {
     draw(result.order, result.path);
     $("out").textContent =
         "演算法：" + algorithm +
-        "\n搜尋完成" +
+        "\n規劃完成" +
+        "\n規劃目標：" + routeGoalText(algorithm) +
         "\n拜訪節點：" + result.visited +
-        "\n路徑邊數：" + result.edges +
-        "\n模擬距離：" + result.distance.toFixed(1) + " km" +
+        "\n景點間連線數：" + result.edges +
+        "\n模擬距離：" + (result.path.length ? result.distance.toFixed(1) + " km" : "無法計算") +
         "\n搜尋路徑：\n" +
         (result.path.length
             ? result.path.map(id => spots[id].name).join(" → ")
@@ -1026,13 +1045,14 @@ function compareRoutes() {
                 return `
                     <div class="card">
                         <h3>${alg}</h3>
+                        <p>${routeGoalText(alg)}</p>
                         <p>拜訪節點：${r.visited}</p>
-                        <p>路徑邊數：${r.edges}</p>
-                        <p>模擬距離：${r.distance.toFixed(1)} km</p>
+                        <p>景點間連線數：${r.edges}</p>
+                        <p>模擬距離：${r.path.length ? r.distance.toFixed(1) + " km" : "無法計算"}</p>
                         <p>
                             ${r.path.map(id =>
                                 spots[id].name
-                            ).join(" → ")}
+                            ).join(" → ") || "無可通行路徑"}
                         </p>
                         <button onclick="displayRoute('${alg}', ${start}, ${end})">
                             顯示此路徑
@@ -1051,8 +1071,8 @@ function displayRoute(algorithm, start, end) {
     $("out").textContent =
         algorithm +
         "\n" +
-        r.path.map(id => spots[id].name).join(" → ") +
-        "\n模擬距離：" + r.distance.toFixed(1) + " km";
+        (r.path.map(id => spots[id].name).join(" → ") || "無可通行路徑") +
+        "\n模擬距離：" + (r.path.length ? r.distance.toFixed(1) + " km" : "無法計算");
 }
 // ========================
 // 收藏與自訂行程
