@@ -292,7 +292,169 @@ function safetyDrawHeap(){const a=safetyHeap.items;let rows=[];for(let i=0,level
 function safetySim(){const v=[0,1,2,3].map(i=>{const n=Number($('sfInput'+i).value);$('sfVal'+i).textContent=n;return n;});const score=Math.round(v[0]*.35+v[1]*.3+v[2]*.2+v[3]*.15);$('sfScore').innerHTML=`<strong style="color:${safetyColor(score)}">模擬指數 ${score}/100</strong><div class="sf-track"><div style="width:${score}%;background:${safetyColor(score)}"></div></div>`;}
 const safetyEdges=[['A','B',2],['B','C',2],['C','F',2],['A','D',3],['D','E',3],['E','F',3],['B','E',5]];
 function safetyDijkstra(closed){const nodes=['A','B','C','D','E','F'],d=Object.fromEntries(nodes.map(n=>[n,Infinity])),prev={},todo=new Set(nodes.filter(n=>!closed.has(n)));d.A=0;while(todo.size){const u=[...todo].reduce((a,b)=>d[a]<=d[b]?a:b);if(!Number.isFinite(d[u]))break;todo.delete(u);for(const [a,b,w] of safetyEdges){const v=a===u?b:b===u?a:null;if(v&&todo.has(v)&&d[u]+w<d[v]){d[v]=d[u]+w;prev[v]=u;}}}if(!Number.isFinite(d.F))return {path:[],cost:Infinity};let path=['F'];while(path[0]!=='A')path.unshift(prev[path[0]]);return {path,cost:d.F};}
-function safetyRoute(){const closed=new Set($('sfClosed').checked?['C']:[]),r=safetyDijkstra(closed),pos={A:[30,90],B:[120,30],C:[220,30],D:[120,150],E:[220,150],F:[310,90]};const active=(a,b)=>r.path.some((x,i)=>i>0&&((x===a&&r.path[i-1]===b)||(x===b&&r.path[i-1]===a)));$('sfRoute').innerHTML=`<svg viewBox="0 0 340 180" width="100%" style="max-width:600px">${safetyEdges.map(([a,b,w])=>{const [x,y]=pos[a],[xx,yy]=pos[b];return `<line x1="${x}" y1="${y}" x2="${xx}" y2="${yy}" stroke="${active(a,b)?'#176b58':'#b8c4be'}" stroke-width="${active(a,b)?5:2}"/><text x="${(x+xx)/2}" y="${(y+yy)/2-5}" text-anchor="middle" font-size="12">${w}</text>`;}).join('')}${Object.entries(pos).map(([n,[x,y]])=>`<circle cx="${x}" cy="${y}" r="17" fill="${closed.has(n)?'#b93838':'#176b58'}"/><text x="${x}" y="${y+5}" fill="white" text-anchor="middle">${n}</text>`).join('')}</svg><p>模擬最短路徑：${r.path.join(' → ')||'無路徑'}；權重 ${r.cost}</p>`;}
+
+function safetyRoute() {
+
+    // 取得所有被勾選的封閉節點
+    const closed = new Set(
+        [...document.querySelectorAll(
+            ".sfClosedNode:checked"
+        )].map(input => input.value)
+    );
+
+
+    // 執行 Dijkstra
+    // 如果起點或終點封閉，直接判定無路徑
+
+    const r = closed.has("A") || closed.has("F")
+        ? { path: [], cost: Infinity }
+        : safetyDijkstra(closed);
+
+
+    // 保留原本的節點位置
+
+    const pos = {
+        A: [30, 90],
+        B: [120, 30],
+        C: [220, 30],
+        D: [120, 150],
+        E: [220, 150],
+        F: [310, 90]
+    };
+
+
+    // 判斷是否屬於最短路徑
+
+    const active = (a, b) =>
+        r.path.some((x, i) =>
+            i > 0 &&
+            (
+                (x === a && r.path[i - 1] === b) ||
+                (x === b && r.path[i - 1] === a)
+            )
+        );
+
+
+    // 繪製路線圖
+
+    $("sfRoute").innerHTML = `
+
+        <svg viewBox="0 0 340 180"
+             width="100%"
+             style="max-width:600px">
+
+            ${safetyEdges.map(([a, b, w]) => {
+
+                const [x, y] = pos[a];
+                const [xx, yy] = pos[b];
+
+                // 判斷連線是否受到封閉影響
+
+                const blocked =
+                    closed.has(a) || closed.has(b);
+
+                return `
+
+                    <line
+                        x1="${x}"
+                        y1="${y}"
+                        x2="${xx}"
+                        y2="${yy}"
+
+                        stroke="${
+                            blocked
+                                ? "#b8c4be"
+                                : active(a, b)
+                                    ? "#176b58"
+                                    : "#b8c4be"
+                        }"
+
+                        stroke-width="${
+                            !blocked && active(a, b)
+                                ? 5 : 2
+                        }"
+
+                        stroke-dasharray="${
+                            blocked ? "5 5" : "none"
+                        }"
+                    />
+
+                    <text
+                        x="${(x + xx) / 2}"
+                        y="${(y + yy) / 2 - 5}"
+                        text-anchor="middle"
+                        font-size="12">
+
+                        ${w}
+
+                    </text>
+
+                `;
+
+            }).join("")}
+
+
+            ${Object.entries(pos).map(([n, [x, y]]) => `
+
+                <circle
+                    cx="${x}"
+                    cy="${y}"
+                    r="17"
+
+                    fill="${
+                        closed.has(n)
+                            ? "#b93838"
+                            : "#176b58"
+                    }"
+                />
+
+                <text
+                    x="${x}"
+                    y="${y + 5}"
+                    fill="white"
+                    text-anchor="middle">
+
+                    ${n}
+
+                </text>
+
+            `).join("")}
+
+        </svg>
+
+
+        <p>
+            封閉節點：
+            ${[...closed].join("、") || "無"}
+        </p>
+
+        <p>
+            模擬最短路徑：
+            ${r.path.join(" → ") || "無可通行路徑"}
+        </p>
+
+        <p>
+            路徑權重：
+            ${r.path.length ? r.cost : "—"}
+        </p>
+
+    `;
+}
+
+
+// 解除全部封閉
+
+function safetyResetRoute() {
+
+    document.querySelectorAll(".sfClosedNode")
+        .forEach(input => {
+            input.checked = false;
+        });
+
+    safetyRoute();
+
+}
+
 
 function safetyTab(index) {
 
