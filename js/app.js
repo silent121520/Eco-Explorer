@@ -13,6 +13,7 @@ const tabs = [
     "安全預警"
 ];
 let page = 0;
+let ecoTripMap = null;
 let completedQueue = [];
 let token = 0;
 let spotKeyword = "";
@@ -1820,6 +1821,24 @@ function collection() {
     `).join("") || "<p>尚未加入任何景點</p>"}
 
 
+<h3>🗺️ 我的旅遊行程地圖</h3>
+
+<p>
+    依照目前的行程順序，
+    自動顯示景點位置及連線。
+</p>
+
+<div id="ecoTripMap"></div>
+
+<div class="eco-trip-map-legend">
+    🟢 行程景點　━ 行程順序
+</div>
+
+<p class="muted">
+    地圖連線為景點間的直線示意，
+    並非實際道路導航。
+</p>
+
     <h3>Linked List 行程結構</h3>
 
     <div class="eco-trip-chain">
@@ -2063,6 +2082,7 @@ ${completedQueue.map((id, index) => `
 </div>
 
         </div>
+        renderTripMap();
     `;
 }
 
@@ -2270,6 +2290,7 @@ function search(kind) {
 // ========================
 
 function render() {
+    destroyTripMap();
     sortPause();
     renderNav();
 
@@ -3408,5 +3429,205 @@ function clearTrip() {
     rebuildItinerary([]);
 
     render();
+}
+
+// =====================================
+// 智慧旅遊行程地圖
+// =====================================
+
+let ecoTripMap = null;
+
+
+// 清除舊的行程地圖
+
+function destroyTripMap() {
+
+    if (ecoTripMap) {
+
+        ecoTripMap.remove();
+
+        ecoTripMap = null;
+
+    }
+
+}
+
+
+// 繪製行程地圖
+
+function renderTripMap() {
+
+    destroyTripMap();
+
+    const container = $("ecoTripMap");
+
+    if (!container) return;
+
+
+    // 確認 Leaflet 已載入
+
+    if (typeof L === "undefined") {
+
+        container.textContent = "地圖載入失敗";
+
+        return;
+
+    }
+
+
+    // 取得 Linked List 的行程資料
+
+    const ids = itinerary.toArray();
+
+
+    // 建立花東地圖
+
+    ecoTripMap = L.map("ecoTripMap", {
+
+        minZoom: 7,
+
+        maxZoom: 19
+
+    }).setView([23.45, 121.4], 9);
+
+
+    // 載入 OpenStreetMap
+
+    L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }
+    ).addTo(ecoTripMap);
+
+
+    // 儲存所有行程景點座標
+
+    const points = [];
+
+
+    // 依照行程順序加入景點
+
+    ids.forEach((id, index) => {
+
+        const s = spots[id];
+
+        if (!s) return;
+
+        const position = [
+
+            Number(s.lat),
+
+            Number(s.lon)
+
+        ];
+
+        if (!position.every(Number.isFinite)) return;
+
+        points.push(position);
+
+
+        // 建立數字編號標記
+
+        const icon = L.divIcon({
+
+            className: "eco-trip-marker-wrapper",
+
+            html: `
+                <div class="eco-trip-marker">
+                    ${index + 1}
+                </div>
+            `,
+
+            iconSize: [34, 34],
+
+            iconAnchor: [17, 17]
+
+        });
+
+
+        // 景點標記
+
+        L.marker(position, { icon })
+
+            .addTo(ecoTripMap)
+
+            .bindPopup(`
+
+                <strong>
+                    第 ${index + 1} 站
+                </strong>
+
+                <h3>${s.name}</h3>
+
+                <p>${s.region}｜${s.type}</p>
+
+                <button onclick="detail(${id})">
+                    景點詳細介紹
+                </button>
+
+            `);
+
+    });
+
+
+    // 繪製景點之間的連線
+
+    if (points.length >= 2) {
+
+        L.polyline(points, {
+
+            color: "#176b58",
+
+            weight: 5,
+
+            opacity: 0.85
+
+        }).addTo(ecoTripMap);
+
+
+        // 自動縮放至完整行程
+
+        ecoTripMap.fitBounds(points, {
+
+            padding: [40, 40],
+
+            maxZoom: 14
+
+        });
+
+    } else if (points.length === 1) {
+
+        ecoTripMap.setView(points[0], 13);
+
+    }
+
+
+    // 加入比例尺
+
+    L.control.scale({
+
+        metric: true,
+
+        imperial: false
+
+    }).addTo(ecoTripMap);
+
+
+    // 確保地圖尺寸正確
+
+    requestAnimationFrame(() => {
+
+        if (ecoTripMap && $("ecoTripMap")) {
+
+            ecoTripMap.invalidateSize();
+
+        }
+
+    });
+
 }
 
