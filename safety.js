@@ -192,15 +192,31 @@ function safetyPage() {
                         最短路徑如何重新計算。
                     </p>
 
-                    <label>
+                    
+<h3>選擇模擬封閉節點</h3>
 
-                        <input id="sfClosed"
-                               type="checkbox"
-                               onchange="safetyRoute()">
+<div style="display:flex;
+            flex-wrap:wrap;
+            gap:15px;
+            margin:15px 0;">
 
-                        模擬封閉 C 節點
+    ${["A", "B", "C", "D", "E", "F"].map(n => `
+        <label>
+            <input type="checkbox"
+                   class="sfClosedNode"
+                   value="${n}"
+                   onchange="safetyRoute()">
 
-                    </label>
+            封閉 ${n}
+        </label>
+    `).join("")}
+
+</div>
+
+<button onclick="safetyResetRoute()">
+    解除全部封閉
+</button>
+
 
                     <div id="sfRoute"></div>
 
