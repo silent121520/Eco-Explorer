@@ -1856,6 +1856,16 @@ function collection() {
         距離為景點間的近似直線距離，
         並非實際道路行駛距離。
     </p>
+    
+<h3>🛡️ 行程環境風險分析</h3>
+
+<p>
+    根據目前的旅遊行程，
+    自動查詢各景點的環境風險與安全建議。
+</p>
+
+<div id="ecoTripHazards"></div>
+
 
 </div>
 
@@ -2083,6 +2093,7 @@ ${completedQueue.map((id, index) => `
 
         </div>
         renderTripMap();
+        renderTripHazards();
     `;
 }
 
@@ -3624,6 +3635,298 @@ function renderTripMap() {
         }
 
     });
+
+}
+
+// =====================================
+// 智慧旅遊行程環境風險分析
+// =====================================
+
+function renderTripHazards() {
+
+    const container = $("ecoTripHazards");
+
+    if (!container) return;
+
+
+    // 確認防災資料已載入
+
+    if (typeof safetyHazards === "undefined") {
+
+        container.innerHTML =
+            "<p>環境風險資料尚未載入。</p>";
+
+        return;
+
+    }
+
+
+    // 取得 Linked List 行程
+
+    const ids = itinerary.toArray();
+
+
+    // 如果沒有旅遊行程
+
+    if (ids.length === 0) {
+
+        container.innerHTML = `
+            <div class="eco-risk-empty">
+                尚未加入景點，請先建立旅遊行程。
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    // 建立 Hash Map
+    // 使用景點名稱作為 Key
+
+    const hazardMap = new Map(
+        safetyHazards.map(h => [h.name, h])
+    );
+
+
+    // 處理不同資料中的景點名稱
+
+    const aliases = new Map([
+
+        ["太魯閣", "太魯閣周邊"],
+
+        ["馬太鞍溪", "馬太鞍溪周邊"],
+
+        ["富山漁業資源保育區", "富山保育區"],
+
+        ["小野柳風景區", "小野柳"],
+
+        ["加路蘭遊憩區", "加路蘭"],
+
+        ["磯崎海水浴場", "磯崎海岸"]
+
+    ]);
+
+
+    // 查詢每個行程景點的風險資料
+
+    const results = ids.map((id, index) => {
+
+        const spot = spots[id];
+
+        if (!spot) return null;
+
+        const name =
+            aliases.get(spot.name) || spot.name;
+
+        const hazard =
+            hazardMap.get(name) || null;
+
+        return {
+
+            index: index + 1,
+
+            spot: spot,
+
+            hazard: hazard
+
+        };
+
+    }).filter(Boolean);
+
+
+    // 統計已有資料的景點數量
+
+    const matched = results.filter(
+        item => item.hazard !== null
+    );
+
+
+    // 統計尚無資料的景點數量
+
+    const unknown = results.length - matched.length;
+
+
+    // 使用 Set 儲存不重複的風險類型
+
+    const riskTypes = new Set(
+        matched.map(item => item.hazard.type)
+    );
+
+
+    // 產生風險分析畫面
+
+    container.innerHTML = `
+
+        <div class="eco-risk-stats">
+
+            <div>
+                <strong>${results.length}</strong>
+                <span>行程景點</span>
+            </div>
+
+            <div>
+                <strong>${matched.length}</strong>
+                <span>已有風險資料</span>
+            </div>
+
+            <div>
+                <strong>${unknown}</strong>
+                <span>尚無資料</span>
+            </div>
+
+        </div>
+
+
+        <div class="eco-risk-types">
+
+            <strong>環境風險類型：</strong>
+
+            ${[...riskTypes].map(type => `
+                <span>${type}</span>
+            `).join("") || "尚無對應資料"}
+
+        </div>
+
+
+        ${results.map(item => {
+
+            const s = item.spot;
+
+            const h = item.hazard;
+
+
+            // 找不到風險資料
+
+            if (!h) {
+
+                return `
+
+                    <div class="eco-risk-card">
+
+                        <h3>
+                            ${item.index}. ${s.name}
+                        </h3>
+
+                        <span class="eco-risk-unknown">
+                            尚無風險資料
+                        </span>
+
+                        <p>
+                            目前資料庫尚未收錄此景點，
+                            不代表沒有環境風險。
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+
+
+            // 依照教學分數區分等級
+
+            const level = h.score >= 80
+                ? "高"
+                : h.score >= 60
+                    ? "中"
+                    : "較低";
+
+
+            const color = h.score >= 80
+                ? "#b93838"
+                : h.score >= 60
+                    ? "#d99a35"
+                    : "#176b58";
+
+
+            return `
+
+                <div class="eco-risk-card"
+                     style="border-left:5px solid ${color}">
+
+                    <div class="eco-risk-heading">
+
+                        <h3>
+                            ${item.index}. ${s.name}
+                        </h3>
+
+                        <strong style="color:${color}">
+                            ${level}（教學）
+                        </strong>
+
+                    </div>
+
+
+                    <p>
+                        ⚠️ ${h.type}
+                    </p>
+
+
+                    <div class="eco-risk-track">
+
+                        <div class="eco-risk-fill"
+                             style="
+                                width:${h.score}%;
+                                background:${color};
+                             ">
+                        </div>
+
+                    </div>
+
+
+                    <small>
+                        教學分數：${h.score} / 100
+                    </small>
+
+
+                    <div class="eco-risk-advice">
+
+                        💡 ${h.advice}
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }).join("")}
+
+
+        <div class="eco-risk-warning">
+
+            本分析使用環境風險教學案例，
+            並非即時災害預警或官方風險評估。
+            出發前請查詢最新官方資訊。
+
+        </div>
+
+
+        <div class="tools">
+
+            <button onclick="go(9)">
+                前往智慧防災中心
+            </button>
+
+            <a href="https://www.cwa.gov.tw/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                中央氣象署
+
+            </a>
+
+            <a href="https://www.thb.gov.tw/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                公路局
+
+            </a>
+
+        </div>
+
+    `;
 
 }
 
