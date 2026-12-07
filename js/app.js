@@ -8,7 +8,7 @@ const tabs = [
     "路線演算法",
     "收藏與行程",
     "生態闖關",
-    "統計分析",
+    "智慧行程規劃",
     "排序演算法",
     "安全預警"
 ];
@@ -212,7 +212,7 @@ function home() {
                                 💚 收藏與行程
                             </button>
                             <button onclick="go(7)">
-                                📊 統計分析
+                                🧭 智慧行程規劃
                             </button>
                             <button onclick="go(8)">
                                 🔢 排序演算法
@@ -276,6 +276,7 @@ function home() {
                     查看所有探索景點 →
                 </button>
             </div>
+
             <p class="eco-home-notice">
                 本平台為資料結構課程專題，
                 地理範圍限定花蓮縣與臺東縣。
@@ -1302,88 +1303,72 @@ ${completedQueue.map((id, index) => `
 // ========================
 // 統計與排序
 // ========================
-function stats() {
-    main.innerHTML = `
-        <h2>📊 東部生態資料統計與搜尋分析</h2>
-        <p>
-            透過資料統計、Tree 分類樹及搜尋演算法，
-            了解東部海岸的生態與景點資料。
-        </p>
+// 智慧行程自動規劃：使用現有 spots、itinerary、safetyHazards。
+let autoPlanIds = [];
+function buildAutoPlan(data, region, type, count, direction) {
+    // Decision Tree：地區 → 生態偏好 → 候選景點
+    const tree = new Map();
+    for (const s of data) {
+        if (!tree.has(s.region)) tree.set(s.region, new Map());
+        const branch = tree.get(s.region);
+        if (!branch.has(s.type)) branch.set(s.type, []);
+        branch.get(s.type).push(s);
+    }
+    const candidates = [];
+    for (const [r, branch] of tree) {
+        if (region !== '全部' && r !== region) continue;
+        for (const [t, leaves] of branch) {
+            if (type === '全部' || t === type) candidates.push(...leaves);
+        }
+    }
+    // Insertion Sort：依緯度排列，不代表道路最短路徑。
+    for (let i = 1; i < candidates.length; i++) {
+        const key = candidates[i];
+        let j = i - 1;
+        while (j >= 0 && (direction === 'south' ? candidates[j].lat < key.lat : candidates[j].lat > key.lat)) {
+            candidates[j + 1] = candidates[j--];
+        }
+        candidates[j + 1] = key;
+    }
+    return candidates.slice(0, count);
+}
+function plannerPage() {
+    autoPlanIds = [];
+    main.innerHTML = `<section class="eco-trip">
+        <div class="card"><h2>🧭 智慧行程自動規劃</h2><p>選擇旅遊需求，系統自動篩選景點、安排順序並比對環境風險資料。</p>
         <div class="grid">
-            <div class="card stat">
-                <h2>${spots.length}</h2>
-                景點數量
-            </div>
-            <div class="card stat">
-                <h2>${ecoSpecies.length}</h2>
-                生物數量
-            </div>
-            <div class="card stat">
-                <h2>${fav.size}</h2>
-                收藏數量
-            </div>
-            <div class="card stat">
-                <h2>${edges.length}</h2>
-                Graph 邊線數量
-            </div>
-        </div>
-        <div class="card">
-            <h3>📈 互動資料統計</h3>
-            <select id="chartType" onchange="chart()">
-                ${opts(["生物分類", "景點類型", "地區"])}
-            </select>
-            <div id="bars"></div>
-        </div>
-        <div class="card">
-            <h3>🌳 Tree 生物分類樹</h3>
-            ${renderTree(speciesTree)}
-        </div>
-        <div class="card">
-            <h3>🔍 Searching 搜尋演算法</h3>
-            <input id="key"
-                   placeholder="輸入完整景點名稱">
-            <div class="tools">
-                <button onclick="search('linear')">
-                    Linear Search
-                </button>
-                <button onclick="search('binary')">
-                    Binary Search
-                </button>
-                <button onclick="search('hash')">
-                    Hash Map 查詢
-                </button>
-            </div>
-            <div class="result" id="found">
-                等待搜尋
-            </div>
-        </div>
-    `;
-    chart();
+        <label>旅遊地區<select id="apRegion">${opts(['全部', ...new Set(spots.map(s=>s.region))])}</select></label>
+        <label>生態偏好<select id="apType">${opts(['全部', ...new Set(spots.map(s=>s.type))])}</select></label>
+        <label>最多景點數<select id="apCount">${opts(['2','3','4','5','6','8','10'],'4')}</select></label>
+        <label>旅遊方向<select id="apDirection"><option value="south">北到南</option><option value="north">南到北</option></select></label>
+        </div><div class="tools"><button onclick="generateAutoPlan()">自動產生行程</button></div></div>
+        <div class="card" id="apResult">請先設定旅遊需求。</div>
+        <div class="card"><h3>🔍 景點搜尋效率挑戰</h3><p>選擇同一個景點，比較三種搜尋方式。</p><select id="apSearch">${spotOptions()}</select><button onclick="autoSearchCompare()">開始比較</button><div id="apSearchResult"></div></div>
+        <details class="card"><summary>系統使用的資料結構與演算法</summary><p>階層式條件樹：依地區及生態類型取得候選景點。Insertion Sort：依緯度排序。Hash Map：比對風險資料。Set：合併行程時去除重複景點。Linked List：儲存正式行程。</p></details>
+    </section>`;
 }
-function chart() {
-    const type = $("chartType").value;
-    const labels =
-        type === "生物分類" ? groups :
-        type === "景點類型" ? types :
-        ["花蓮", "台東"];
-    const total =
-        type === "生物分類" ? species.length : spots.length;
-    $("bars").innerHTML = labels.map(label => {
-        const count = type === "生物分類"
-            ? species.filter(s => s[1] === label).length
-            : spots.filter(s =>
-                (type === "景點類型" ? s.type : s.region)
-                === label
-            ).length;
-        const percent = total ? count / total * 100 : 0;
-        return `
-            <p>${label}：${count} 筆（${percent.toFixed(1)}%）</p>
-            <div class="bar-track">
-                <div class="bar" style="width:${percent}%"></div>
-            </div>
-        `;
-    }).join("");
+function generateAutoPlan() {
+    const selected = buildAutoPlan(spots, $('apRegion').value, $('apType').value, Number($('apCount').value), $('apDirection').value);
+    autoPlanIds = selected.map(s=>s.id);
+    const hazards = new Map((typeof safetyHazards === 'undefined' ? [] : safetyHazards).map(h=>[h.name,h]));
+    const aliases = new Map([['太魯閣','太魯閣周邊'],['馬太鞍溪','馬太鞍溪周邊'],['富山漁業資源保育區','富山保育區'],['小野柳風景區','小野柳'],['加路蘭遊憩區','加路蘭'],['磯崎海水浴場','磯崎海岸']]);
+    const rows = selected.map(s=>({s,h:hazards.get(aliases.get(s.name)||s.name)}));
+    const km = selected.reduce((sum,s,i)=>sum+(i?distance(selected[i-1],s):0),0);
+    $('apResult').innerHTML = rows.length ? `<h3>自動規劃結果</h3><div class="grid"><div class="stat"><h2>${rows.length}</h2>推薦景點</div><div class="stat"><h2>${km.toFixed(1)} km</h2>累計直線距離</div><div class="stat"><h2>${rows.filter(x=>x.h&&x.h.score>=80).length}</h2>高分風險案例</div></div>${rows.map(({s,h},i)=>`<div class="eco-trip-row"><strong>${i+1}. ${s.name}</strong><div>${s.region}｜${s.type}<br>${h?`${h.type}｜教學風險 ${h.score} 分<br>${h.advice}`:'尚無風險資料（不代表安全）'}</div></div>`).join('')}<p>未評估：${rows.filter(x=>!x.h).length} 個景點。排序與距離不是實際道路導航，風險資料不是即時警報。</p><div class="tools"><button onclick="saveAutoPlan(false)">合併至我的行程</button><button onclick="saveAutoPlan(true)">取代原有行程</button></div>` : '<p>沒有符合條件的景點，請調整需求。</p>';
 }
+function saveAutoPlan(replace) {
+    if (!autoPlanIds.length) return;
+    if (replace && !confirm('確定取代原有行程？')) return;
+    const ids = [...new Set([...(replace?[]:itinerary.toArray()), ...autoPlanIds])];
+    rebuildItinerary(ids);
+    go(5);
+}
+function autoSearchCompare() {
+    const key = spots[Number($('apSearch').value)].name;
+    const results = [['Linear Search',linearSearch(key),'比較次數'],['Binary Search',binarySearch(key),'比較次數'],['Hash Map',hashSearch(key),'查詢呼叫次數']];
+    $('apSearchResult').innerHTML = results.map(([name,r,unit])=>`<p><strong>${name}</strong>：${r.result?r.result.name:'找不到'}｜${unit} ${r.steps.length}</p><div class="bar-track"><div class="bar" style="width:${Math.min(100,r.steps.length/spots.length*100)}%"></div></div>`).join('')+'<small>Binary Search 需要預先排序；Map 呼叫次數與比較次數不是相同的成本指標。</small>';
+}
+
 function search(kind) {
     const key = $("key").value.trim();
     if (!key) {
@@ -1441,7 +1426,7 @@ function render() {
             quiz();
             break;
         case 7:
-    stats();
+    plannerPage();
     break;
 case 8:
     sortingPage();
