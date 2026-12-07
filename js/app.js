@@ -661,9 +661,14 @@ function toggle(id) {
     }
 }
 
+
 function add(id) {
 
+    if (!spots[id]) return;
+
     itinerary.append(id);
+
+    saveItinerary();
 
     if (page === 5 && !historyStack.length) {
         render();
@@ -672,12 +677,16 @@ function add(id) {
     }
 }
 
+
 function removeTrip(index) {
 
     itinerary.remove(index);
 
+    saveItinerary();
+
     render();
 }
+
 
 function enqueue(id) {
 
