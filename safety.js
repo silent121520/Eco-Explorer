@@ -291,7 +291,81 @@ function safetyPop(){const x=safetyHeap.pop();if(x)safetyHandled.push(x);safetyD
 function safetyDrawHeap(){const a=safetyHeap.items;let rows=[];for(let i=0,level=0;i<a.length;level++){const count=2**level;rows.push(`<div class="sf-heap-row">${a.slice(i,i+count).map(x=>`<div class="sf-node" style="border-color:${safetyColor(x.score)}"><b>${x.score}</b><small>${x.name}</small></div>`).join('')}</div>`);i+=count;}$('sfHeap').innerHTML=rows.join('')||'佇列已空';$('sfHandled').textContent='已取出：'+(safetyHandled.map(x=>`${x.name} (${x.score})`).join(' → ')||'尚無');}
 function safetySim(){const v=[0,1,2,3].map(i=>{const n=Number($('sfInput'+i).value);$('sfVal'+i).textContent=n;return n;});const score=Math.round(v[0]*.35+v[1]*.3+v[2]*.2+v[3]*.15);$('sfScore').innerHTML=`<strong style="color:${safetyColor(score)}">模擬指數 ${score}/100</strong><div class="sf-track"><div style="width:${score}%;background:${safetyColor(score)}"></div></div>`;}
 const safetyEdges=[['A','B',2],['B','C',2],['C','F',2],['A','D',3],['D','E',3],['E','F',3],['B','E',5]];
-function safetyDijkstra(closed){const nodes=['A','B','C','D','E','F'],d=Object.fromEntries(nodes.map(n=>[n,Infinity])),prev={},todo=new Set(nodes.filter(n=>!closed.has(n)));d.A=0;while(todo.size){const u=[...todo].reduce((a,b)=>d[a]<=d[b]?a:b);if(!Number.isFinite(d[u]))break;todo.delete(u);for(const [a,b,w] of safetyEdges){const v=a===u?b:b===u?a:null;if(v&&todo.has(v)&&d[u]+w<d[v]){d[v]=d[u]+w;prev[v]=u;}}}if(!Number.isFinite(d.F))return {path:[],cost:Infinity};let path=['F'];while(path[0]!=='A')path.unshift(prev[path[0]]);return {path,cost:d.F};}
+
+function safetyDijkstra(closed) {
+
+    // 起點或終點封閉，直接回傳無路徑
+    if (closed.has("A") || closed.has("F")) {
+        return {
+            path: [],
+            cost: Infinity
+        };
+    }
+
+    const nodes = ["A", "B", "C", "D", "E", "F"];
+
+    const d = Object.fromEntries(
+        nodes.map(n => [n, Infinity])
+    );
+
+    const prev = {};
+
+    // 排除所有封閉節點
+    const todo = new Set(
+        nodes.filter(n => !closed.has(n))
+    );
+
+    d.A = 0;
+
+    while (todo.size) {
+
+        const u = [...todo].reduce(
+            (a, b) => d[a] <= d[b] ? a : b
+        );
+
+        if (!Number.isFinite(d[u])) break;
+
+        todo.delete(u);
+
+        for (const [a, b, w] of safetyEdges) {
+
+            const v = a === u ? b :
+                      b === u ? a : null;
+
+            if (
+                v &&
+                todo.has(v) &&
+                d[u] + w < d[v]
+            ) {
+
+                d[v] = d[u] + w;
+                prev[v] = u;
+
+            }
+        }
+    }
+
+    // 判斷是否存在可通行路徑
+    if (!Number.isFinite(d.F)) {
+        return {
+            path: [],
+            cost: Infinity
+        };
+    }
+
+    // 回推最短路徑
+    let path = ["F"];
+
+    while (path[0] !== "A") {
+        path.unshift(prev[path[0]]);
+    }
+
+    return {
+        path,
+        cost: d.F
+    };
+}
+
 
 function safetyRoute() {
 
