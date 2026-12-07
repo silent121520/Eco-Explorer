@@ -3,14 +3,14 @@ const main = $("main");
 const tabs = [
     "首頁",
     "景點探索",
-    "真實地圖",
+    "互動地圖",
     "生物圖鑑",
-    "路線演算法",
-    "收藏與行程",
+    "智慧路線規劃",
+    "旅遊管理中心",
     "生態闖關",
     "智慧行程規劃",
-    "排序演算法",
-    "安全預警"
+    "景點排序實驗室",
+    "智慧防災中心"
 ];
 let page = 0;
 let ecoTripMap = null;
@@ -63,7 +63,7 @@ function renderNav() {
         },
         {
             name: "🧭 智慧旅遊",
-            pages: [4, 5, 7, 8]
+            pages: [7, 4, 5, 8]
         },
         {
             name: "🛡️ 智慧防災",
@@ -97,198 +97,60 @@ function renderNav() {
         ` : ""}
     `;
 }
+function openSafetySection(index) {
+    go(9);
+    safetyTab(index);
+}
 function home() {
+    const modules = [
+        {title:"智慧旅遊規劃", cover:"travel", icon:"🧭", en:"SMART TRAVEL", problem:"景點資訊分散，人工安排行程耗時。", solution:"依需求推薦景點、自動排序並建立行程。", links:[[7,"自動規劃行程"],[5,"旅遊管理中心"],[8,"景點排序實驗室"]]},
+        {title:"智慧路線規劃", cover:"nature", icon:"🗺️", en:"SMART ROUTING", problem:"景點之間的移動路線不易安排。", solution:"依規劃目標搜尋教學路網中的路徑。", links:[[4,"智慧路線規劃"],[2,"互動地圖"]]},
+        {title:"智慧風險管理", cover:"safety", icon:"🛡️", en:"SMART SAFETY", problem:"環境風險資訊分散，道路中斷需要重新規劃。", solution:"比對風險案例、模擬事件調度與自動改道。", links:[[9,"危險地帶圖鑑",0],[9,"風險地圖",1],[9,"3D 災害模擬",2],[9,"智慧防災調度",3]]}
+    ];
     main.innerHTML = `
         <div class="eco-home">
-            <!-- 首頁主視覺 -->
             <section class="eco-home-hero">
-                <div class="eco-home-eyebrow">
-                    EXPLORE EASTERN TAIWAN
-                </div>
-                <h1>
-                    探索花東，<br>
-                    從自然出發。
-                </h1>
-                <p>
-                    結合生態教育、智慧旅遊與環境安全，
-                    透過資料結構與演算法，
-                    開啟不一樣的花東探索旅程。
-                </p>
+                <div class="eco-home-eyebrow">ECO EXPLORER / EAST TAIWAN</div>
+                <h1>花東生態觀光<br>智慧自動化平台</h1>
+                <p>整合花東景點與環境資訊，運用資料結構與演算法，自動規劃旅遊行程、搜尋路線及分析教學風險案例。</p>
                 <div class="eco-home-actions">
-                    <button onclick="go(1)">
-                        開始探索 →
-                    </button>
-                    <button onclick="go(2)">
-                        開啟互動地圖
-                    </button>
+                    <button onclick="go(7)">開始自動規劃 →</button>
+                    <button onclick="go(1)">探索花東景點</button>
                 </div>
-                <div class="eco-home-tags">
-                    <span>🌿 生態教育</span>
-                    <span>🧭 智慧旅遊</span>
-                    <span>🛡️ 環境安全</span>
-                </div>
+                <div class="eco-home-tags"><span>智慧行程</span><span>智慧路線</span><span>風險管理</span></div>
             </section>
-            <!-- 動態資料統計 -->
-            <div class="eco-home-stats">
-                <div>
-                    <span>📍</span>
-                    <strong>${spots.length}</strong>
-                    <p>花東探索景點</p>
-                </div>
-                <div>
-                    <span>🐢</span>
-                    <strong>${ecoSpecies.length}</strong>
-                    <p>生物圖鑑資料</p>
-                </div>
-                <div>
-                    <span>🎯</span>
-                    <strong>${questions.length}</strong>
-                    <p>生態闖關題庫</p>
-                </div>
-                <div>
-                    <span>💚</span>
-                    <strong>${fav.size}</strong>
-                    <p>我的收藏景點</p>
-                </div>
-            </div>
-            <!-- 三大核心主題 -->
             <div class="eco-section-title">
-                <small>DISCOVER YOUR JOURNEY</small>
-                <h2>選擇你的探索方式</h2>
-                <p>
-                    三大核心主題，帶你認識不一樣的花東。
-                </p>
+                <small>SMART TOURISM AUTOMATION</small>
+                <h2>三大自動化應用</h2>
+                <p>從產業問題出發，透過互動程式展示改善方案。</p>
             </div>
             <div class="eco-theme-grid">
-                <!-- 生態探索 -->
-                <article class="eco-theme-card">
-                    <div class="eco-theme-cover eco-cover-nature">
-                        <span>01 / ECO EXPLORATION</span>
-                        <div>🌿</div>
-                    </div>
-                    <div class="eco-theme-body">
-                        <h2>生態探索</h2>
-                        <p>
-                            認識花東自然景觀、生物多樣性
-                            與生態保育知識。
-                        </p>
-                        <div class="eco-theme-links">
-                            <button onclick="go(1)">
-                                📍 景點探索
-                            </button>
-                            <button onclick="go(2)">
-                                🗺️ 真實地圖
-                            </button>
-                            <button onclick="go(3)">
-                                🐢 生物圖鑑
-                            </button>
-                            <button onclick="go(6)">
-                                🎯 生態闖關
-                            </button>
+                ${modules.map((m,i)=>`
+                    <article class="eco-theme-card">
+                        <div class="eco-theme-cover eco-cover-${m.cover}"><span>0${i+1} / ${m.en}</span><div>${m.icon}</div></div>
+                        <div class="eco-theme-body">
+                            <h2>${m.title}</h2>
+                            <p><strong>問題：</strong>${m.problem}</p>
+                            <p><strong>改善：</strong>${m.solution}</p>
+                            <div class="eco-theme-links">${m.links.map(([id,label,sub])=>`<button onclick="${sub===undefined?`go(${id})`:`openSafetySection(${sub})`}">${label}</button>`).join("")}</div>
+                            <button class="eco-theme-enter" onclick="go(${m.links[0][0]})">開始使用 →</button>
                         </div>
-                        <button class="eco-theme-enter"
-                                onclick="go(1)">
-                            開始探索 →
-                        </button>
-                    </div>
-                </article>
-                <!-- 智慧旅遊 -->
-                <article class="eco-theme-card">
-                    <div class="eco-theme-cover eco-cover-travel">
-                        <span>02 / SMART TRAVEL</span>
-                        <div>🧭</div>
-                    </div>
-                    <div class="eco-theme-body">
-                        <h2>智慧旅遊</h2>
-                        <p>
-                            運用資料結構與演算法，
-                            建立個人化探索行程。
-                        </p>
-                        <div class="eco-theme-links">
-                            <button onclick="go(4)">
-                                🧭 路線演算法
-                            </button>
-                            <button onclick="go(5)">
-                                💚 收藏與行程
-                            </button>
-                            <button onclick="go(7)">
-                                🧭 智慧行程規劃
-                            </button>
-                            <button onclick="go(8)">
-                                🔢 排序演算法
-                            </button>
-                        </div>
-                        <button class="eco-theme-enter"
-                                onclick="go(4)">
-                            規劃旅程 →
-                        </button>
-                    </div>
-                </article>
-                <!-- 智慧防災 -->
-                <article class="eco-theme-card">
-                    <div class="eco-theme-cover eco-cover-safety">
-                        <span>03 / SMART SAFETY</span>
-                        <div>🛡️</div>
-                    </div>
-                    <div class="eco-theme-body">
-                        <h2>智慧防災</h2>
-                        <p>
-                            認識花東潛在環境風險，
-                            學習防災知識與演算法應用。
-                        </p>
-                        <div class="eco-theme-links">
-                            <button onclick="go(9)">
-                                ⚠️ 危險地帶
-                            </button>
-                            <button onclick="go(9)">
-                                🗺️ 風險地圖
-                            </button>
-                            <button onclick="go(9)">
-                                🌊 災害模擬
-                            </button>
-                            <button onclick="go(9)">
-                                💻 防災演算法
-                            </button>
-                        </div>
-                        <button class="eco-theme-enter"
-                                onclick="go(9)">
-                            進入安全中心 →
-                        </button>
-                    </div>
-                </article>
+                    </article>
+                `).join("")}
             </div>
-            <!-- 精選景點 -->
-            <div class="eco-section-title">
-                <small>FEATURED DESTINATIONS</small>
-                <h2>精選探索景點</h2>
-                <p>
-                    從山脈到海岸，發現花東的自然之美。
-                </p>
+            <div class="eco-section-title"><small>ECO EXPLORATION</small><h2>認識花東生態</h2><p>探索景點、生物及保育知識。</p></div>
+            <div class="eco-home-actions">
+                <button onclick="go(1)">景點探索（${spots.length}）</button>
+                <button onclick="go(3)">生物圖鑑（${ecoSpecies.length}）</button>
+                <button onclick="go(6)">生態闖關（${questions.length}）</button>
             </div>
-            <div class="grid">
-                ${[1, 6, 16, 17, 20, 29]
-                    .filter(i => spots[i])
-                    .map(i => card(spots[i]))
-                    .join("")}
-            </div>
-            <div class="eco-home-more">
-                <button onclick="go(1)">
-                    查看所有探索景點 →
-                </button>
-            </div>
-
-            <p class="eco-home-notice">
-                本平台為資料結構課程專題，
-                地理範圍限定花蓮縣與臺東縣。
-                路線及災害模擬僅供教學使用，
-                不作為實際導航或災害預測依據。
-            </p>
+            <div class="eco-section-title"><small>FEATURED DESTINATIONS</small><h2>精選探索景點</h2></div>
+            <div class="grid">${[1,6,16,17,20,29].filter(i=>spots[i]).map(i=>card(spots[i])).join("")}</div>
+            <div class="eco-home-more"><button onclick="go(1)">查看所有探索景點 →</button></div>
+            <p class="eco-home-notice">本平台為東部產業自動化課程專題。路線採教學路網，風險分數及災害調度為教學模擬，不作為實際導航、災害預警或救援決策依據。</p>
         </div>
     `;
 }
-// ========================
-// 景點探索
-// ========================
 function explore() {
     main.innerHTML = `
         <h2>🌊 景點探索</h2>
