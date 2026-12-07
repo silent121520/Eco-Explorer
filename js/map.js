@@ -3,42 +3,37 @@ let map = null;
 let markerGroup = null;
 let mapRegion = "全部";
 
-function destroyMap() {
+// 移除地圖
 
-    if (map) {
-        map.remove();
-        map = null;
-        markerGroup = null;
-    }
+function destroyMap() {
+    if (map) map.remove();
+    map = markerGroup = null;
 }
 
-function showMap() {
+// 建立地圖頁面
 
+function showMap() {
     destroyMap();
 
     main.innerHTML = `
         <h2>🌏 東部海岸生態地圖</h2>
-
         <p>探索花蓮與台東的 ${spots.length} 個景點。</p>
 
         <div class="tools">
-
-            <button onclick="filterMap('全部')">全部景點</button>
-
-            <button onclick="filterMap('花蓮')">花蓮景點</button>
-
-            <button onclick="filterMap('台東')">台東景點</button>
+            ${["全部", "花蓮", "台東"].map(region => `
+                <button onclick="filterMap('${region}')">
+                    ${region}景點
+                </button>
+            `).join("")}
 
             <select id="mapType" onchange="updateMapMarkers()">
                 ${opts(["全部", ...types])}
             </select>
 
             <button onclick="resetMap()">重設地圖</button>
-
         </div>
 
         <div id="map"></div>
-
         <p id="mapStatus" class="muted">地圖載入中...</p>
 
         <div class="map-legend">
@@ -58,7 +53,6 @@ function showMap() {
 
             <details>
                 <summary>外部地圖查詢</summary>
-
                 ${spots.map(s => `
                     <p>
                         <a target="_blank" rel="noopener"
@@ -67,13 +61,13 @@ function showMap() {
                         </a>
                     </p>
                 `).join("")}
-
             </details>
         </div>
     `;
 
-    if (!window.L) {
+    // 檢查 Leaflet 是否載入
 
+    if (!window.L) {
         $("map").innerHTML = `
             <div style="padding:30px">
                 <h3>地圖套件載入失敗</h3>
@@ -82,9 +76,10 @@ function showMap() {
         `;
 
         $("mapStatus").textContent = "Leaflet 載入失敗";
-
         return;
     }
+
+    // 建立 Leaflet 地圖
 
     map = L.map("map", {
         minZoom: 5,
@@ -92,111 +87,84 @@ function showMap() {
         scrollWheelZoom: true
     }).setView([23.45, 121.4], 8);
 
-   
-// ==========================
-// OpenStreetMap 真實地圖
-// 不需要 API Key
-// ==========================
+    const currentMap = map;
 
-const osm = L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-        attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    // OpenStreetMap 底圖
 
-        maxZoom: 19
-    }
-);
+    const osm = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }
+    );
 
+    // 地圖載入狀態
 
-// 地圖載入狀態
+    let tileFailed = false;
 
-let tileFailed = false;
+    const setStatus = text => {
+        if (map === currentMap && $("mapStatus")) {
+            $("mapStatus").textContent = text;
+        }
+    };
 
-osm.on("loading", () => {
+    osm.on("loading", () => {
+        tileFailed = false;
+        setStatus("地圖載入中...");
+    });
 
-    tileFailed = false;
+    osm.on("tileerror", () => {
+        tileFailed = true;
+        setStatus("部分地圖載入失敗，請確認網路連線。");
+    });
 
-    if ($("mapStatus")) {
-
-        $("mapStatus").textContent =
-            "地圖載入中...";
-
-    }
-
-});
-
-
-osm.on("tileerror", () => {
-
-    tileFailed = true;
-
-    if ($("mapStatus")) {
-
-        $("mapStatus").textContent =
-            "部分地圖載入失敗，請確認網路連線。";
-
-    }
-
-});
-
-
-osm.on("load", () => {
-
-    if ($("mapStatus")) {
-
-        $("mapStatus").textContent =
-            tileFailed
+    osm.on("load", () => {
+        setStatus(tileFailed
             ? "部分地圖載入失敗"
-            : "地圖載入完成";
+            : "地圖載入完成");
+    });
 
-    }
+    osm.addTo(map);
 
-});
-
-
-// 將底圖加入地圖
-
-osm.addTo(map);
     L.control.scale({
         metric: true,
         imperial: false
     }).addTo(map);
 
     markerGroup = L.layerGroup().addTo(map);
-
     mapRegion = "全部";
 
     updateMapMarkers();
     safetyAttachMap(map);
 
-    const currentMap = map;
-
     setTimeout(() => {
-        if (map === currentMap) {
-            map.invalidateSize();
-        }
+        if (map === currentMap) map.invalidateSize();
     }, 200);
 }
+
+// 地區篩選
 
 function filterMap(region) {
     mapRegion = region;
     updateMapMarkers();
 }
 
-function resetMap() {
+// 重設地圖
 
+function resetMap() {
     if (!map) return;
 
     mapRegion = "全部";
-
     $("mapType").value = "全部";
 
     updateMapMarkers();
 }
 
-function updateMapMarkers() {
+// 更新景點標記
 
+function updateMapMarkers() {
     if (!map || !markerGroup) return;
 
     markerGroup.clearLayers();
@@ -209,25 +177,18 @@ function updateMapMarkers() {
     );
 
     result.forEach(s => {
-
-        const marker = L.circleMarker(
-            [s.lat, s.lon],
-            {
-                radius: 9,
-                color: "#ffffff",
-                weight: 2,
-                fillColor: colors[s.type] || "#176b58",
-                fillOpacity: 0.95
-            }
-        ).addTo(markerGroup);
-
-        marker.bindTooltip(s.name);
-
-        marker.bindPopup(`
+        L.circleMarker([s.lat, s.lon], {
+            radius: 9,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: colors[s.type] || "#176b58",
+            fillOpacity: 0.95
+        })
+        .addTo(markerGroup)
+        .bindTooltip(s.name)
+        .bindPopup(`
             <h3>${icons[s.type] || "🌿"} ${s.name}</h3>
-
             <p>${s.region}｜${s.type}</p>
-
             <p>${s.description}</p>
 
             <button onclick="detail(${s.id})">
@@ -256,33 +217,32 @@ function updateMapMarkers() {
     });
 
     if (result.length) {
+        if ($("mapStatus").textContent === "沒有符合條件的景點") {
+            $("mapStatus").textContent = "已更新景點標記";
+        }
 
         map.fitBounds(
             result.map(s => [s.lat, s.lon]),
-            {
-                padding: [35, 35],
-                maxZoom: 13
-            }
+            {padding: [35, 35], maxZoom: 13}
         );
-
     } else {
-
         $("mapStatus").textContent = "沒有符合條件的景點";
     }
 }
 
+// 定位指定景點
+
 function openSpotMap(id) {
+    const s = spots[id];
+    if (!s) return;
 
     go(2);
 
     if (!map) return;
 
-    const s = spots[id];
-
     map.setView([s.lat, s.lon], 14);
 
     markerGroup.eachLayer(marker => {
-
         if (marker.getTooltip().getContent() === s.name) {
             marker.openPopup();
         }
