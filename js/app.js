@@ -3188,3 +3188,101 @@ function updateEcoProgress() {
     `;
 }
 
+// ===================================
+// 智慧旅遊行程規劃
+// ===================================
+
+
+// 向上或向下移動景點
+
+function moveTrip(index, direction) {
+
+    const ids = itinerary.toArray();
+
+    const target = index + direction;
+
+    if (target < 0 || target >= ids.length) {
+        return;
+    }
+
+    [ids[index], ids[target]] =
+        [ids[target], ids[index]];
+
+    rebuildItinerary(ids);
+
+    render();
+}
+
+
+// 依照地理位置排序
+
+function sortTrip(direction) {
+
+    const ids = itinerary.toArray();
+
+    // 使用 Insertion Sort 插入排序
+
+    for (let i = 1; i < ids.length; i++) {
+
+        const key = ids[i];
+
+        let j = i - 1;
+
+        while (
+            j >= 0 &&
+            (
+                direction === "south"
+                    ? spots[ids[j]].lat < spots[key].lat
+                    : spots[ids[j]].lat > spots[key].lat
+            )
+        ) {
+
+            ids[j + 1] = ids[j];
+
+            j--;
+
+        }
+
+        ids[j + 1] = key;
+    }
+
+    rebuildItinerary(ids);
+
+    render();
+}
+
+
+// 計算行程累計直線距離
+
+function tripDistance() {
+
+    const ids = itinerary.toArray();
+
+    let total = 0;
+
+    for (let i = 1; i < ids.length; i++) {
+
+        total += distance(
+            spots[ids[i - 1]],
+            spots[ids[i]]
+        );
+
+    }
+
+    return total;
+}
+
+
+// 清除全部行程
+
+function clearTrip() {
+
+    if (!confirm("確定要清除全部旅遊行程嗎？")) {
+        return;
+    }
+
+    rebuildItinerary([]);
+
+    render();
+}
+
