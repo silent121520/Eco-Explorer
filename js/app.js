@@ -59,137 +59,401 @@ function go(i) {
     window.scrollTo(0, 0);
 }
 
+
 function renderNav() {
 
-    $("nav").innerHTML = tabs.map((name, i) => `
-        <button class="${page === i ? "active" : ""}"
-                onclick="go(${i})">
-            ${name}
-        </button>
-    `).join("");
-}
-function card(s) {
+    const groups = [
+        {
+            name: "🏠 首頁",
+            pages: [0]
+        },
+        {
+            name: "🌿 生態探索",
+            pages: [1, 2, 3, 6]
+        },
+        {
+            name: "🧭 智慧旅遊",
+            pages: [4, 5, 7, 8]
+        },
+        {
+            name: "🛡️ 智慧防災",
+            pages: [9]
+        }
+    ];
 
-    return `
-        <article class="card tile">
+    const current = groups.find(g =>
+        g.pages.includes(page)
+    ) || groups[0];
 
-            <div class="tile-cover">
-                ${icons[s.type] || "🌿"}
+    $("nav").innerHTML = `
+
+        <div class="eco-main-nav">
+
+            ${groups.map(g => `
+                <button
+                    class="eco-nav-btn
+                    ${g === current ? "active" : ""}"
+                    onclick="go(${g.pages[0]})">
+
+                    ${g.name}
+
+                </button>
+            `).join("")}
+
+        </div>
+
+        ${current.pages.length > 1 ? `
+
+            <div class="eco-sub-nav">
+
+                ${current.pages.map(i => `
+                    <button
+                        class="${page === i ? "active" : ""}"
+                        onclick="go(${i})">
+
+                        ${tabs[i]}
+
+                    </button>
+                `).join("")}
+
             </div>
 
-            <div class="inside">
+        ` : ""}
 
-                <span class="tag">
-                    ${s.region} · ${s.type}
-                </span>
-
-                <h3>${s.name}</h3>
-
-                <p>${s.description}</p>
-
-                <div class="tools">
-
-                    <button onclick="detail(${s.id})">
-                        詳細資料
-                    </button>
-
-                    <button onclick="toggle(${s.id})">
-                        ${fav.has(s.id) ? "♥ 已收藏" : "♡ 收藏"}
-                    </button>
-
-                    <button onclick="add(${s.id})">
-                        ＋行程
-                    </button>
-
-                </div>
-
-                <a target="_blank" rel="noopener"
-                   href="${photoLink(s.name)}">
-                    查找實景照片 ↗
-                </a>
-
-            </div>
-
-        </article>
     `;
 }
 
 function home() {
 
     main.innerHTML = `
-        <div class="hero">
 
-            <small>探索・學習・保育</small>
+        <div class="eco-home">
 
-            <h2>沿著東海岸，<br>發現自然之美</h2>
+            <!-- 首頁主視覺 -->
 
-            <p>
-                結合花蓮與台東生態景點、
-                生物圖鑑及資料結構演算法。
-            </p>
+            <section class="eco-home-hero">
 
-            <div class="tools">
+                <div class="eco-home-eyebrow">
+                    EXPLORE EASTERN TAIWAN
+                </div>
+
+                <h1>
+                    探索花東，<br>
+                    從自然出發。
+                </h1>
+
+                <p>
+                    結合生態教育、智慧旅遊與環境安全，
+                    透過資料結構與演算法，
+                    開啟不一樣的花東探索旅程。
+                </p>
+
+                <div class="eco-home-actions">
+
+                    <button onclick="go(1)">
+                        開始探索 →
+                    </button>
+
+                    <button onclick="go(2)">
+                        開啟互動地圖
+                    </button>
+
+                </div>
+
+                <div class="eco-home-tags">
+                    <span>🌿 生態教育</span>
+                    <span>🧭 智慧旅遊</span>
+                    <span>🛡️ 環境安全</span>
+                </div>
+
+            </section>
+
+
+            <!-- 動態資料統計 -->
+
+            <div class="eco-home-stats">
+
+                <div>
+                    <span>📍</span>
+                    <strong>${spots.length}</strong>
+                    <p>花東探索景點</p>
+                </div>
+
+                <div>
+                    <span>🐢</span>
+                    <strong>${ecoSpecies.length}</strong>
+                    <p>生物圖鑑資料</p>
+                </div>
+
+                <div>
+                    <span>🎯</span>
+                    <strong>${questions.length}</strong>
+                    <p>生態闖關題庫</p>
+                </div>
+
+                <div>
+                    <span>💚</span>
+                    <strong>${fav.size}</strong>
+                    <p>我的收藏景點</p>
+                </div>
+
+            </div>
+
+
+            <!-- 三大核心主題 -->
+
+            <div class="eco-section-title">
+                <small>DISCOVER YOUR JOURNEY</small>
+                <h2>選擇你的探索方式</h2>
+                <p>
+                    三大核心主題，帶你認識不一樣的花東。
+                </p>
+            </div>
+
+
+            <div class="eco-theme-grid">
+
+
+                <!-- 生態探索 -->
+
+                <article class="eco-theme-card">
+
+                    <div class="eco-theme-cover eco-cover-nature">
+
+                        <span>01 / ECO EXPLORATION</span>
+
+                        <div>🌿</div>
+
+                    </div>
+
+                    <div class="eco-theme-body">
+
+                        <h2>生態探索</h2>
+
+                        <p>
+                            認識花東自然景觀、生物多樣性
+                            與生態保育知識。
+                        </p>
+
+                        <div class="eco-theme-links">
+
+                            <button onclick="go(1)">
+                                📍 景點探索
+                            </button>
+
+                            <button onclick="go(2)">
+                                🗺️ 真實地圖
+                            </button>
+
+                            <button onclick="go(3)">
+                                🐢 生物圖鑑
+                            </button>
+
+                            <button onclick="go(6)">
+                                🎯 生態闖關
+                            </button>
+
+                        </div>
+
+                        <button class="eco-theme-enter"
+                                onclick="go(1)">
+                            開始探索 →
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 智慧旅遊 -->
+
+                <article class="eco-theme-card">
+
+                    <div class="eco-theme-cover eco-cover-travel">
+
+                        <span>02 / SMART TRAVEL</span>
+
+                        <div>🧭</div>
+
+                    </div>
+
+                    <div class="eco-theme-body">
+
+                        <h2>智慧旅遊</h2>
+
+                        <p>
+                            運用資料結構與演算法，
+                            建立個人化探索行程。
+                        </p>
+
+                        <div class="eco-theme-links">
+
+                            <button onclick="go(4)">
+                                🧭 路線演算法
+                            </button>
+
+                            <button onclick="go(5)">
+                                💚 收藏與行程
+                            </button>
+
+                            <button onclick="go(7)">
+                                📊 統計分析
+                            </button>
+
+                            <button onclick="go(8)">
+                                🔢 排序演算法
+                            </button>
+
+                        </div>
+
+                        <button class="eco-theme-enter"
+                                onclick="go(4)">
+                            規劃旅程 →
+                        </button>
+
+                    </div>
+
+                </article>
+
+
+                <!-- 智慧防災 -->
+
+                <article class="eco-theme-card">
+
+                    <div class="eco-theme-cover eco-cover-safety">
+
+                        <span>03 / SMART SAFETY</span>
+
+                        <div>🛡️</div>
+
+                    </div>
+
+                    <div class="eco-theme-body">
+
+                        <h2>智慧防災</h2>
+
+                        <p>
+                            認識花東潛在環境風險，
+                            學習防災知識與演算法應用。
+                        </p>
+
+                        <div class="eco-theme-links">
+
+                            <button onclick="go(9)">
+                                ⚠️ 危險地帶
+                            </button>
+
+                            <button onclick="go(9)">
+                                🗺️ 風險地圖
+                            </button>
+
+                            <button onclick="go(9)">
+                                🌊 災害模擬
+                            </button>
+
+                            <button onclick="go(9)">
+                                💻 防災演算法
+                            </button>
+
+                        </div>
+
+                        <button class="eco-theme-enter"
+                                onclick="go(9)">
+                            進入安全中心 →
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- 精選景點 -->
+
+            <div class="eco-section-title">
+
+                <small>FEATURED DESTINATIONS</small>
+
+                <h2>精選探索景點</h2>
+
+                <p>
+                    從山脈到海岸，發現花東的自然之美。
+                </p>
+
+            </div>
+
+            <div class="grid">
+
+                ${[1, 6, 16, 17, 20, 29]
+                    .filter(i => spots[i])
+                    .map(i => card(spots[i]))
+                    .join("")}
+
+            </div>
+
+            <div class="eco-home-more">
 
                 <button onclick="go(1)">
-                    開始探索 →
-                </button>
-
-                <button onclick="go(2)">
-                    開啟生態地圖
+                    查看所有探索景點 →
                 </button>
 
             </div>
 
-        </div>
 
-        <div class="grid">
+            <!-- 資料結構專題介紹 -->
 
-            <div class="card stat">
-                <h2>${spots.length}</h2>
-                東部探索景點
-            </div>
+            <section class="eco-learning">
 
-           <div class="card stat">
-    <h2>${ecoSpecies.length}</h2>
-    生物圖鑑
-</div>
+                <small>LEARNING BY EXPLORING</small>
 
-            <div class="card stat">
-                <h2>${questions.length}</h2>
-                生態闖關題目
-            </div>
+                <h2>不只是旅遊網站</h2>
 
-            <div class="card stat">
-                <h2>${fav.size}</h2>
-                我的收藏
-            </div>
+                <p>
+                    將課堂中的資料結構與演算法，
+                    應用於花東生態探索、旅遊規劃
+                    及環境風險教育。
+                </p>
 
-        </div>
+                <div class="eco-learning-tags">
 
-        <h2>精選探索景點</h2>
+                    ${[
+                        "Array",
+                        "Linked List",
+                        "Stack",
+                        "Queue",
+                        "Set",
+                        "Hash Map",
+                        "Tree",
+                        "Graph",
+                        "BFS",
+                        "DFS",
+                        "Dijkstra",
+                        "Sorting",
+                        "Searching",
+                        "Priority Queue",
+                        "Max Heap"
+                    ].map(name => `
+                        <span>${name}</span>
+                    `).join("")}
 
-        <div class="grid">
-            ${[1, 6, 16, 17, 20, 29]
-                .filter(i => spots[i])
-                .map(i => card(spots[i]))
-                .join("")}
-        </div>
+                </div>
 
-        <div class="card">
+                <button onclick="go(7)">
+                    探索資料結構應用 →
+                </button>
 
-            <h2>認識資料結構與演算法</h2>
+            </section>
 
-            <p>
-                透過景點資料學習 Array、Stack、Queue、
-                Linked List、Tree、Graph、Map、Set，
-                以及搜尋與排序演算法。
+            <p class="eco-home-notice">
+                本平台為資料結構課程專題，
+                地理範圍限定花蓮縣與臺東縣。
+                路線及災害模擬僅供教學使用，
+                不作為實際導航或災害預測依據。
             </p>
 
-            <button onclick="go(4)">
-                進入路線演算法實驗室
-            </button>
-
         </div>
+
     `;
 }
 
