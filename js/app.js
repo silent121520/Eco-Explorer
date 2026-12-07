@@ -3434,10 +3434,6 @@ function clearTrip() {
 // =====================================
 // 智慧旅遊行程地圖
 // =====================================
-
-let ecoTripMap = null;
-
-
 // 清除舊的行程地圖
 
 function destroyTripMap() {
