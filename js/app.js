@@ -138,12 +138,6 @@ function home() {
                     </article>
                 `).join("")}
             </div>
-            <div class="eco-section-title"><small>ECO EXPLORATION</small><h2>認識花東生態</h2><p>探索景點、生物及保育知識。</p></div>
-            <div class="eco-home-actions">
-                <button onclick="go(1)">景點探索（${spots.length}）</button>
-                <button onclick="go(3)">生物圖鑑（${ecoSpecies.length}）</button>
-                <button onclick="go(6)">生態闖關（${questions.length}）</button>
-            </div>
             <div class="eco-section-title"><small>FEATURED DESTINATIONS</small><h2>精選探索景點</h2></div>
             <div class="grid">${[1,6,16,17,20,29].filter(i=>spots[i]).map(i=>card(spots[i])).join("")}</div>
             <div class="eco-home-more"><button onclick="go(1)">查看所有探索景點 →</button></div>
