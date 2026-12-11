@@ -52,23 +52,14 @@ function go(i) {
     render();
 }
 function renderNav() {
+    // 主線流程：① 自動規劃 → ② 行程排序 → ③ 路線規劃 → ④ 防災改道
     const groups = [
-        {
-            name: "🏠 首頁",
-            pages: [0]
-        },
-        {
-            name: "🌿 生態探索",
-            pages: [1, 2, 3, 6]
-        },
-        {
-            name: "🧭 智慧旅遊",
-            pages: [7, 4, 5, 8]
-        },
-        {
-            name: "🛡️ 智慧防災",
-            pages: [9]
-        }
+        { name: "🏠 首頁", pages: [0] },
+        { name: "① 自動規劃", pages: [7] },
+        { name: "② 行程排序", pages: [5, 8] },
+        { name: "③ 路線規劃", pages: [4, 2] },
+        { name: "④ 防災改道", pages: [9], action: "openSafetySection(3)" },
+        { name: "＋ 延伸功能", pages: [1, 3, 6], extra: true }
     ];
     const current = groups.find(g =>
         g.pages.includes(page)
@@ -77,9 +68,8 @@ function renderNav() {
         <div class="eco-main-nav">
             ${groups.map(g => `
                 <button
-                    class="eco-nav-btn
-                    ${g === current ? "active" : ""}"
-                    onclick="go(${g.pages[0]})">
+                    class="eco-nav-btn ${g.extra ? "eco-nav-extra" : ""} ${g === current ? "active" : ""}"
+                    onclick="${g.action || `go(${g.pages[0]})`}">
                     ${g.name}
                 </button>
             `).join("")}
@@ -102,45 +92,49 @@ function openSafetySection(index) {
     safetyTab(index);
 }
 function home() {
-    const modules = [
-        {title:"智慧旅遊規劃", cover:"travel", icon:"🧭", en:"SMART TRAVEL", problem:"景點資訊分散，人工安排行程耗時。", solution:"依需求推薦景點、自動排序並建立行程。", links:[[7,"自動規劃行程"],[5,"旅遊管理中心"],[8,"景點排序實驗室"]]},
-        {title:"智慧路線規劃", cover:"nature", icon:"🗺️", en:"SMART ROUTING", problem:"景點之間的移動路線不易安排。", solution:"依規劃目標搜尋教學路網中的路徑。", links:[[4,"智慧路線規劃"],[2,"互動地圖"]]},
-        {title:"智慧風險管理", cover:"safety", icon:"🛡️", en:"SMART SAFETY", problem:"環境風險資訊分散，道路中斷需要重新規劃。", solution:"比對風險案例、模擬事件調度與自動改道。", links:[[9,"危險地帶圖鑑",0],[9,"風險地圖",1],[9,"3D 災害模擬",2],[9,"智慧防災調度",3]]}
+    // 四個步驟組成一條完整的自動化流程
+    const steps = [
+        {icon:"🔍", title:"自動規劃", en:"PLAN", problem:"景點資訊分散，找景點、挑景點很耗時。", solution:"輸入地區與偏好，系統自動篩選景點並產生行程。", ds:["Hash Map","Binary Search"], action:"go(7)"},
+        {icon:"📋", title:"行程排序", en:"ORDER", problem:"景點順序靠人工調整，容易走回頭路。", solution:"依方向或距離自動排序，行程可隨時新增、刪除。", ds:["Linked List","Merge / Quick Sort"], action:"go(5)"},
+        {icon:"🗺️", title:"路線規劃", en:"ROUTE", problem:"景點之間怎麼走最短，不易判斷。", solution:"在景點路網上計算最短路徑，並比較不同演算法。", ds:["Graph","Dijkstra","BFS"], action:"go(4)"},
+        {icon:"🚨", title:"防災改道", en:"REROUTE", problem:"颱風、落石造成道路中斷，行程被迫取消。", solution:"依風險優先處理通報，並自動避開中斷路段重算路線。", ds:["Max Heap","Dijkstra"], action:"openSafetySection(3)"}
+    ];
+    const extras = [
+        [1,"🌿 景點探索"],[2,"🗺️ 互動地圖"],[3,"📖 生物圖鑑"],[6,"🏆 生態闖關"]
     ];
     main.innerHTML = `
         <div class="eco-home">
             <section class="eco-home-hero">
-                <div class="eco-home-eyebrow">ECO EXPLORER / EAST TAIWAN</div>
-                <h1>花東生態觀光<br>智慧自動化平台</h1>
-                <p>整合花東景點與環境資訊，運用資料結構與演算法，自動規劃旅遊行程、搜尋路線及分析教學風險案例。</p>
+                <div class="eco-home-eyebrow">東部產業自動化 / 花東生態觀光</div>
+                <h1>花東旅遊行程<br>自動化平台</h1>
+                <p>花東景點分散、交通選擇少，又常受颱風與落石影響。本平台把「找景點 → 排行程 → 規劃路線 → 災害改道」整合成一條自動化流程，以資料結構與演算法取代人工安排。</p>
                 <div class="eco-home-actions">
-                    <button onclick="go(7)">開始自動規劃 →</button>
-                    <button onclick="go(1)">探索花東景點</button>
+                    <button onclick="go(7)">從 ① 開始體驗 →</button>
                 </div>
-                <div class="eco-home-tags"><span>智慧行程</span><span>智慧路線</span><span>風險管理</span></div>
             </section>
             <div class="eco-section-title">
-                <small>SMART TOURISM AUTOMATION</small>
-                <h2>三大自動化應用</h2>
-                <p>從產業問題出發，透過互動程式展示改善方案。</p>
+                <small>AUTOMATION WORKFLOW</small>
+                <h2>四步驟自動化流程</h2>
+                <p>每一步解決一個產業問題，前一步的結果就是下一步的輸入。</p>
             </div>
-            <div class="eco-theme-grid">
-                ${modules.map((m,i)=>`
-                    <article class="eco-theme-card">
-                        <div class="eco-theme-cover eco-cover-${m.cover}"><span>0${i+1} / ${m.en}</span><div>${m.icon}</div></div>
-                        <div class="eco-theme-body">
-                            <h2>${m.title}</h2>
-                            <p><strong>問題：</strong>${m.problem}</p>
-                            <p><strong>改善：</strong>${m.solution}</p>
-                            <div class="eco-theme-links">${m.links.map(([id,label,sub])=>`<button onclick="${sub===undefined?`go(${id})`:`openSafetySection(${sub})`}">${label}</button>`).join("")}</div>
-                            <button class="eco-theme-enter" onclick="go(${m.links[0][0]})">開始使用 →</button>
+            <div class="eco-flow">
+                ${steps.map((st,i)=>`
+                    <article class="eco-flow-card">
+                        <div class="eco-flow-head">
+                            <span class="eco-flow-no">${i+1}</span>
+                            <div><small>STEP ${i+1} / ${st.en}</small><h3>${st.icon} ${st.title}</h3></div>
                         </div>
+                        <p><strong>問題</strong>${st.problem}</p>
+                        <p><strong>改善</strong>${st.solution}</p>
+                        <div class="eco-flow-ds">${st.ds.map(d=>`<span>${d}</span>`).join("")}</div>
+                        <button onclick="${st.action}">進入 →</button>
                     </article>
-                `).join("")}
+                `).join('<div class="eco-flow-arrow" aria-hidden="true">→</div>')}
             </div>
-            <div class="eco-section-title"><small>FEATURED DESTINATIONS</small><h2>精選探索景點</h2></div>
-            <div class="grid">${[1,6,16,17,20,29].filter(i=>spots[i]).map(i=>card(spots[i])).join("")}</div>
-            <div class="eco-home-more"><button onclick="go(1)">查看所有探索景點 →</button></div>
+            <div class="eco-extra">
+                <span>延伸功能</span>
+                ${extras.map(([id,label])=>`<button onclick="go(${id})">${label}</button>`).join("")}
+            </div>
             <p class="eco-home-notice">本平台為東部產業自動化課程專題。路線採教學路網，風險分數及災害調度為教學模擬，不作為實際導航、災害預警或救援決策依據。</p>
         </div>
     `;
