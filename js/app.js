@@ -103,11 +103,9 @@ function home() {
             <div class="eco-theme-grid eco-theme-grid-2" style="margin-top:32px">
                 ${modules.map((m,i)=>`
                     <article class="eco-theme-card">
-                        <div class="eco-theme-cover eco-cover-${m.cover}"><span>0${i+1} / ${m.en}</span><div>${m.icon}</div></div>
+                        <div class="eco-theme-cover eco-cover-${m.cover}"><div>${m.icon}</div></div>
                         <div class="eco-theme-body">
                             <h2>${m.title}</h2>
-                            <p><strong>問題：</strong>${m.problem}</p>
-                            <p><strong>改善：</strong>${m.solution}</p>
                             <div class="eco-theme-links">${m.links.map(([id,label])=>`<button onclick="go(${id})">${label}</button>`).join("")}</div>
                             <button class="eco-theme-enter" onclick="go(${m.links[0][0]})">開始使用 →</button>
                         </div>

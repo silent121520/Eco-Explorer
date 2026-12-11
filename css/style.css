@@ -2196,3 +2196,14 @@ figure.photo-failed figcaption {
         padding: 12px 64px 0 10px;
     }
 }
+
+
+/* 首頁功能卡片：移除標籤文字後，圖示置中 */
+.eco-theme-cover {
+    display: grid;
+    place-items: center;
+}
+
+.eco-theme-cover > div {
+    margin-top: 0;
+}
