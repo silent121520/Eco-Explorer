@@ -9,8 +9,7 @@ const tabs = [
     "旅遊管理中心",
     "生態闖關",
     "智慧行程規劃",
-    "景點排序實驗室",
-    "智慧防災中心"
+    "景點排序實驗室"
 ];
 let page = 0;
 let ecoTripMap = null;
@@ -52,13 +51,12 @@ function go(i) {
     render();
 }
 function renderNav() {
-    // 主線流程：① 自動規劃 → ② 行程排序 → ③ 路線規劃 → ④ 防災改道
+    // 主線流程：① 自動規劃 → ② 行程排序 → ③ 路線規劃
     const groups = [
         { name: "🏠 首頁", pages: [0] },
         { name: "① 自動規劃", pages: [7] },
         { name: "② 行程排序", pages: [5, 8] },
         { name: "③ 路線規劃", pages: [4, 2] },
-        { name: "④ 防災改道", pages: [9], action: "openSafetySection(3)" },
         { name: "＋ 延伸功能", pages: [1, 3, 6], extra: true }
     ];
     const current = groups.find(g =>
@@ -87,17 +85,12 @@ function renderNav() {
         ` : ""}
     `;
 }
-function openSafetySection(index) {
-    go(9);
-    safetyTab(index);
-}
 function home() {
     // 四個步驟組成一條完整的自動化流程
     const steps = [
         {icon:"🔍", title:"自動規劃", en:"PLAN", problem:"景點資訊分散，找景點、挑景點很耗時。", solution:"輸入地區與偏好，系統自動篩選景點並產生行程。", ds:["Hash Map","Binary Search"], action:"go(7)"},
         {icon:"📋", title:"行程排序", en:"ORDER", problem:"景點順序靠人工調整，容易走回頭路。", solution:"依方向或距離自動排序，行程可隨時新增、刪除。", ds:["Linked List","Merge / Quick Sort"], action:"go(5)"},
-        {icon:"🗺️", title:"路線規劃", en:"ROUTE", problem:"景點之間怎麼走最短，不易判斷。", solution:"在景點路網上計算最短路徑，並比較不同演算法。", ds:["Graph","Dijkstra","BFS"], action:"go(4)"},
-        {icon:"🚨", title:"防災改道", en:"REROUTE", problem:"颱風、落石造成道路中斷，行程被迫取消。", solution:"依風險優先處理通報，並自動避開中斷路段重算路線。", ds:["Max Heap","Dijkstra"], action:"openSafetySection(3)"}
+        {icon:"🗺️", title:"路線規劃", en:"ROUTE", problem:"景點之間怎麼走最短，不易判斷。", solution:"在景點路網上計算最短路徑，並比較不同演算法。", ds:["Graph","Dijkstra","BFS"], action:"go(4)"}
     ];
     const extras = [
         [1,"🌿 景點探索"],[2,"🗺️ 互動地圖"],[3,"📖 生物圖鑑"],[6,"🏆 生態闖關"]
@@ -107,14 +100,14 @@ function home() {
             <section class="eco-home-hero">
                 <div class="eco-home-eyebrow">東部產業自動化 / 花東生態觀光</div>
                 <h1>花東旅遊行程<br>自動化平台</h1>
-                <p>花東景點分散、交通選擇少，又常受颱風與落石影響。本平台把「找景點 → 排行程 → 規劃路線 → 災害改道」整合成一條自動化流程，以資料結構與演算法取代人工安排。</p>
+                <p>花東景點分散、交通選擇少，人工安排行程既耗時又容易繞路。本平台把「找景點 → 排行程 → 規劃路線」整合成一條自動化流程，以資料結構與演算法取代人工安排。</p>
                 <div class="eco-home-actions">
                     <button onclick="go(7)">從 ① 開始體驗 →</button>
                 </div>
             </section>
             <div class="eco-section-title">
                 <small>AUTOMATION WORKFLOW</small>
-                <h2>四步驟自動化流程</h2>
+                <h2>三步驟自動化流程</h2>
                 <p>每一步解決一個產業問題，前一步的結果就是下一步的輸入。</p>
             </div>
             <div class="eco-flow">
@@ -135,7 +128,7 @@ function home() {
                 <span>延伸功能</span>
                 ${extras.map(([id,label])=>`<button onclick="go(${id})">${label}</button>`).join("")}
             </div>
-            <p class="eco-home-notice">本平台為東部產業自動化課程專題。路線採教學路網，風險分數及災害調度為教學模擬，不作為實際導航、災害預警或救援決策依據。</p>
+            <p class="eco-home-notice">本平台為東部產業自動化課程專題。路線採教學路網，距離為近似直線距離，不作為實際導航依據。</p>
         </div>
     `;
 }
@@ -937,7 +930,7 @@ function collection() {
         ` : collectionView === "trip" ? `
 <div class="card eco-trip">
     <h2>🧭 我的旅遊行程</h2>
-    <p>調整景點順序，系統會自動更新距離、地圖與風險分析。<button onclick="go(7)">自動規劃新行程</button></p>
+    <p>調整景點順序，系統會自動更新距離與地圖。<button onclick="go(7)">自動規劃新行程</button></p>
     <div class="eco-trip-stats">
         <div>
             <span>行程景點</span>
@@ -1034,12 +1027,6 @@ function collection() {
         距離為景點間的近似直線距離，
         並非實際道路行駛距離。
     </p>
-<h3>🛡️ 行程環境風險分析</h3>
-<p>
-    根據目前的旅遊行程，
-    自動查詢各景點的環境風險與安全建議。
-</p>
-<div id="ecoTripHazards"></div>
 </div>
         ` : `
         <div class="card">
@@ -1175,13 +1162,12 @@ ${completedQueue.map((id, index) => `
     `;
     if (collectionView === "trip") {
         renderTripMap();
-        renderTripHazards();
     }
 }
 // ========================
 // 統計與排序
 // ========================
-// 智慧行程自動規劃：使用現有 spots、itinerary、safetyHazards。
+// 智慧行程自動規劃：使用現有 spots、itinerary。
 let autoPlanIds = [];
 function buildAutoPlan(data, region, type, count, direction) {
     // Decision Tree：地區 → 生態偏好 → 候選景點
@@ -1213,7 +1199,7 @@ function buildAutoPlan(data, region, type, count, direction) {
 function plannerPage() {
     autoPlanIds = [];
     main.innerHTML = `<section class="eco-trip">
-        <div class="card"><h2>🧭 智慧行程自動規劃</h2><p>選擇旅遊需求，系統自動篩選景點、安排順序並比對環境風險資料。</p>
+        <div class="card"><h2>🧭 智慧行程自動規劃</h2><p>選擇旅遊需求，系統自動篩選景點並安排順序。</p>
         <div class="grid">
         <label>旅遊地區<select id="apRegion">${opts(['全部', ...new Set(spots.map(s=>s.region))])}</select></label>
         <label>生態偏好<select id="apType">${opts(['全部', ...new Set(spots.map(s=>s.type))])}</select></label>
@@ -1222,17 +1208,14 @@ function plannerPage() {
         </div><div class="tools"><button onclick="generateAutoPlan()">自動產生行程</button></div></div>
         <div class="card" id="apResult">請先設定旅遊需求。</div>
         <div class="card"><h3>🔍 景點搜尋效率挑戰</h3><p>選擇同一個景點，比較三種搜尋方式。</p><select id="apSearch">${spotOptions()}</select><button onclick="autoSearchCompare()">開始比較</button><div id="apSearchResult"></div></div>
-        <details class="card"><summary>系統使用的資料結構與演算法</summary><p>階層式條件樹：依地區及生態類型取得候選景點。Insertion Sort：依緯度排序。Hash Map：比對風險資料。Set：合併行程時去除重複景點。Linked List：儲存正式行程。</p></details>
+        <details class="card"><summary>系統使用的資料結構與演算法</summary><p>階層式條件樹：依地區及生態類型取得候選景點。Insertion Sort：依緯度排序。Hash Map：依景點名稱快速查詢。Set：合併行程時去除重複景點。Linked List：儲存正式行程。</p></details>
     </section>`;
 }
 function generateAutoPlan() {
     const selected = buildAutoPlan(spots, $('apRegion').value, $('apType').value, Number($('apCount').value), $('apDirection').value);
     autoPlanIds = selected.map(s=>s.id);
-    const hazards = new Map((typeof safetyHazards === 'undefined' ? [] : safetyHazards).map(h=>[h.name,h]));
-    const aliases = new Map([['太魯閣','太魯閣周邊'],['馬太鞍溪','馬太鞍溪周邊'],['富山漁業資源保育區','富山保育區'],['小野柳風景區','小野柳'],['加路蘭遊憩區','加路蘭'],['磯崎海水浴場','磯崎海岸']]);
-    const rows = selected.map(s=>({s,h:hazards.get(aliases.get(s.name)||s.name)}));
     const km = selected.reduce((sum,s,i)=>sum+(i?distance(selected[i-1],s):0),0);
-    $('apResult').innerHTML = rows.length ? `<h3>自動規劃結果</h3><div class="grid"><div class="stat"><h2>${rows.length}</h2>推薦景點</div><div class="stat"><h2>${km.toFixed(1)} km</h2>累計直線距離</div><div class="stat"><h2>${rows.filter(x=>x.h&&x.h.score>=80).length}</h2>高分風險案例</div></div>${rows.map(({s,h},i)=>`<div class="eco-trip-row"><strong>${i+1}. ${s.name}</strong><div>${s.region}｜${s.type}<br>${h?`${h.type}｜教學風險 ${h.score} 分<br>${h.advice}`:'尚無風險資料（不代表安全）'}</div></div>`).join('')}<p>未評估：${rows.filter(x=>!x.h).length} 個景點。排序與距離不是實際道路導航，風險資料不是即時警報。</p><div class="tools"><button onclick="saveAutoPlan(false)">合併至我的行程</button><button onclick="saveAutoPlan(true)">取代原有行程</button></div>` : '<p>沒有符合條件的景點，請調整需求。</p>';
+    $('apResult').innerHTML = selected.length ? `<h3>自動規劃結果</h3><div class="grid"><div class="stat"><h2>${selected.length}</h2>推薦景點</div><div class="stat"><h2>${km.toFixed(1)} km</h2>累計直線距離</div></div>${selected.map((s,i)=>`<div class="eco-trip-row"><strong>${i+1}. ${s.name}</strong><div>${s.region}｜${s.type}<br>${s.description}</div></div>`).join('')}<p>排序與距離為近似直線距離，不是實際道路導航。</p><div class="tools"><button onclick="saveAutoPlan(false)">合併至我的行程</button><button onclick="saveAutoPlan(true)">取代原有行程</button></div>` : '<p>沒有符合條件的景點，請調整需求。</p>';
 }
 function saveAutoPlan(replace) {
     if (!autoPlanIds.length) return;
@@ -1308,9 +1291,6 @@ function render() {
     break;
 case 8:
     sortingPage();
-    break;
-case 9:
-    safetyPage();
     break;
     }
 }
@@ -1684,173 +1664,6 @@ function renderTripMap() {
             ecoTripMap.invalidateSize();
         }
     });
-}
-// =====================================
-// 智慧旅遊行程環境風險分析
-// =====================================
-function renderTripHazards() {
-    const container = $("ecoTripHazards");
-    if (!container) return;
-    // 確認防災資料已載入
-    if (typeof safetyHazards === "undefined") {
-        container.innerHTML =
-            "<p>環境風險資料尚未載入。</p>";
-        return;
-    }
-    // 取得 Linked List 行程
-    const ids = itinerary.toArray();
-    // 如果沒有旅遊行程
-    if (ids.length === 0) {
-        container.innerHTML = `
-            <div class="eco-risk-empty">
-                尚未加入景點，請先建立旅遊行程。
-            </div>
-        `;
-        return;
-    }
-    // 建立 Hash Map
-    // 使用景點名稱作為 Key
-    const hazardMap = new Map(
-        safetyHazards.map(h => [h.name, h])
-    );
-    // 處理不同資料中的景點名稱
-    const aliases = new Map([
-        ["太魯閣", "太魯閣周邊"],
-        ["馬太鞍溪", "馬太鞍溪周邊"],
-        ["富山漁業資源保育區", "富山保育區"],
-        ["小野柳風景區", "小野柳"],
-        ["加路蘭遊憩區", "加路蘭"],
-        ["磯崎海水浴場", "磯崎海岸"]
-    ]);
-    // 查詢每個行程景點的風險資料
-    const results = ids.map((id, index) => {
-        const spot = spots[id];
-        if (!spot) return null;
-        const name =
-            aliases.get(spot.name) || spot.name;
-        const hazard =
-            hazardMap.get(name) || null;
-        return {
-            index: index + 1,
-            spot: spot,
-            hazard: hazard
-        };
-    }).filter(Boolean);
-    // 統計已有資料的景點數量
-    const matched = results.filter(
-        item => item.hazard !== null
-    );
-    // 統計尚無資料的景點數量
-    const unknown = results.length - matched.length;
-    // 使用 Set 儲存不重複的風險類型
-    const riskTypes = new Set(
-        matched.map(item => item.hazard.type)
-    );
-    // 產生風險分析畫面
-    container.innerHTML = `
-        <div class="eco-risk-stats">
-            <div>
-                <strong>${results.length}</strong>
-                <span>行程景點</span>
-            </div>
-            <div>
-                <strong>${matched.length}</strong>
-                <span>已有風險資料</span>
-            </div>
-            <div>
-                <strong>${unknown}</strong>
-                <span>尚無資料</span>
-            </div>
-        </div>
-        <div class="eco-risk-types">
-            <strong>環境風險類型：</strong>
-            ${[...riskTypes].map(type => `
-                <span>${type}</span>
-            `).join("") || "尚無對應資料"}
-        </div>
-        ${results.map(item => {
-            const s = item.spot;
-            const h = item.hazard;
-            // 找不到風險資料
-            if (!h) {
-                return `
-                    <div class="eco-risk-card">
-                        <h3>
-                            ${item.index}. ${s.name}
-                        </h3>
-                        <span class="eco-risk-unknown">
-                            尚無風險資料
-                        </span>
-                        <p>
-                            目前資料庫尚未收錄此景點，
-                            不代表沒有環境風險。
-                        </p>
-                    </div>
-                `;
-            }
-            // 依照教學分數區分等級
-            const level = h.score >= 80
-                ? "高"
-                : h.score >= 60
-                    ? "中"
-                    : "較低";
-            const color = h.score >= 80
-                ? "#b93838"
-                : h.score >= 60
-                    ? "#d99a35"
-                    : "#176b58";
-            return `
-                <div class="eco-risk-card"
-                     style="border-left:5px solid ${color}">
-                    <div class="eco-risk-heading">
-                        <h3>
-                            ${item.index}. ${s.name}
-                        </h3>
-                        <strong style="color:${color}">
-                            ${level}（教學）
-                        </strong>
-                    </div>
-                    <p>
-                        ⚠️ ${h.type}
-                    </p>
-                    <div class="eco-risk-track">
-                        <div class="eco-risk-fill"
-                             style="
-                                width:${h.score}%;
-                                background:${color};
-                             ">
-                        </div>
-                    </div>
-                    <small>
-                        教學分數：${h.score} / 100
-                    </small>
-                    <div class="eco-risk-advice">
-                        💡 ${h.advice}
-                    </div>
-                </div>
-            `;
-        }).join("")}
-        <div class="eco-risk-warning">
-            本分析使用環境風險教學案例，
-            並非即時災害預警或官方風險評估。
-            出發前請查詢最新官方資訊。
-        </div>
-        <div class="tools">
-            <button onclick="go(9)">
-                前往智慧防災中心
-            </button>
-            <a href="https://www.cwa.gov.tw/"
-               target="_blank"
-               rel="noopener noreferrer">
-                中央氣象署
-            </a>
-            <a href="https://www.thb.gov.tw/"
-               target="_blank"
-               rel="noopener noreferrer">
-                公路局
-            </a>
-        </div>
-    `;
 }
 function card(s) {
     return `

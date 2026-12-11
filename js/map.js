@@ -137,7 +137,6 @@ function showMap() {
     mapRegion = "全部";
 
     updateMapMarkers();
-    safetyAttachMap(map);
 
     setTimeout(() => {
         if (map === currentMap) map.invalidateSize();
