@@ -10,16 +10,14 @@
 
     <!-- CSS 樣式 -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="css/style.css?v=12">
+    <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 
 <body>
 
-    <header>
-        <small>EAST TAIWAN · NATURE & ALGORITHMS</small>
-        <h1>🌿 Eco Explorer</h1>
-        <div>花東智慧生態探索平台</div>
-    </header>
+    <!-- 右上角回首頁按鈕 -->
+    <a id="homeBtn" class="home-btn" href="#" onclick="go(0); return false;"
+       title="回到首頁" aria-label="回到首頁">🏠</a>
 
     <nav id="nav"></nav>
 
@@ -52,7 +50,7 @@
     <script src="js/sorting.js?v=10"></script>
 
     <!-- 網站主程式 -->
- <script src="js/app.js?v=15"></script>
+ <script src="js/app.js?v=16"></script>
 
 </body>
 

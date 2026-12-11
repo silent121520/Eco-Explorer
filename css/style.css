@@ -2142,3 +2142,57 @@ figure.photo-failed figcaption {
         height: 430px;
     }
 }
+
+
+/* =================================
+   移除頁首後：右上角回首頁按鈕
+================================= */
+
+.home-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 2000;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #176b58;
+    color: #fff;
+    font-size: 26px;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.home-btn:hover,
+.home-btn:focus-visible {
+    background: #0f4d3f;
+    transform: scale(1.08);
+    outline: none;
+}
+
+/* 分頁切換列：沒有分頁時不佔空間 */
+#nav {
+    background: transparent;
+    padding: 16px 84px 0 15px;
+}
+
+#nav:empty {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    .home-btn {
+        top: 10px;
+        right: 10px;
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+    }
+
+    #nav {
+        padding: 12px 64px 0 10px;
+    }
+}

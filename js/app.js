@@ -68,17 +68,8 @@ function renderNav() {
     const current = groups.find(g =>
         g.pages.includes(page)
     ) || groups[0];
+    // 上方主選單已移除，只保留同一類別內的分頁切換
     $("nav").innerHTML = `
-        <div class="eco-main-nav">
-            ${groups.map(g => `
-                <button
-                    class="eco-nav-btn
-                    ${g === current ? "active" : ""}"
-                    onclick="go(${g.pages[0]})">
-                    ${g.name}
-                </button>
-            `).join("")}
-        </div>
         ${current.pages.length > 1 ? `
             <div class="eco-sub-nav">
                 ${current.pages.map(i => `
