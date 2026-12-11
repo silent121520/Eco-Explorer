@@ -284,6 +284,36 @@ function showToast(message, actionLabel, action) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => box.classList.remove("show"), 3500);
 }
+// 頁面內確認視窗（取代瀏覽器 confirm，避免被擋掉而看似沒有反應）
+function showConfirm(message, onOk, okLabel = "確定") {
+    const old = $("ecoConfirm");
+    if (old) old.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "ecoConfirm";
+    wrap.className = "eco-confirm";
+    wrap.innerHTML = `
+        <div class="eco-confirm-box" role="dialog" aria-modal="true">
+            <p></p>
+            <div class="eco-confirm-actions">
+                <button class="eco-confirm-cancel">取消</button>
+                <button class="eco-confirm-ok"></button>
+            </div>
+        </div>
+    `;
+    wrap.querySelector("p").textContent = message;
+    wrap.querySelector(".eco-confirm-ok").textContent = okLabel;
+    const close = () => {
+        wrap.remove();
+        document.removeEventListener("keydown", onKey);
+    };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    wrap.querySelector(".eco-confirm-cancel").onclick = close;
+    wrap.querySelector(".eco-confirm-ok").onclick = () => { close(); onOk(); };
+    wrap.onclick = e => { if (e.target === wrap) close(); };
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(wrap);
+    wrap.querySelector(".eco-confirm-ok").focus();
+}
 function add(id, silent = false) {
     if (!spots[id]) return;
     itinerary.append(id);
@@ -322,12 +352,12 @@ function dequeue() {
 }
 // 清除探索紀錄
 function resetQueue() {
-    if (!confirm("確定要清除所有探索紀錄嗎？")) {
-        return;
-    }
-    queue.length = 0;
-    completedQueue.length = 0;
-    render();
+    showConfirm("確定要清除所有探索紀錄嗎？", () => {
+        queue.length = 0;
+        completedQueue.length = 0;
+        render();
+        showToast("✓ 已清除探索紀錄，可以重新開始探索");
+    });
 }
 // ========================
 // 路線演算法頁面
@@ -1442,10 +1472,13 @@ function generateAutoPlan() {
 }
 function saveAutoPlan(replace) {
     if (!autoPlanIds.length) return;
-    if (replace && !confirm('確定取代原有行程？')) return;
-    const ids = [...new Set([...(replace?[]:itinerary.toArray()), ...autoPlanIds])];
-    rebuildItinerary(ids);
-    openCollection("trip");
+    const apply = () => {
+        const ids = [...new Set([...(replace?[]:itinerary.toArray()), ...autoPlanIds])];
+        rebuildItinerary(ids);
+        openCollection("trip");
+    };
+    if (replace) showConfirm("確定要用這次的規劃結果取代原有行程嗎？", apply);
+    else apply();
 }
 function planMyTripRoute() {
     go(7);
@@ -1757,11 +1790,11 @@ function tripDistance() {
 }
 // 清除全部行程
 function clearTrip() {
-    if (!confirm("確定要清除全部旅遊行程嗎？")) {
-        return;
-    }
-    rebuildItinerary([]);
-    render();
+    showConfirm("確定要清除全部旅遊行程嗎？", () => {
+        rebuildItinerary([]);
+        render();
+        showToast("✓ 已清除全部行程");
+    });
 }
 // =====================================
 // 智慧旅遊行程地圖

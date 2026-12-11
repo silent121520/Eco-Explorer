@@ -308,7 +308,5 @@ function showQuizResult() {
 
 // 離開挑戰
 function leaveQuiz() {
-    if (confirm("確定要離開目前的挑戰嗎？")) {
-        quiz();
-    }
+    showConfirm("確定要離開目前的挑戰嗎？", () => quiz());
 }
