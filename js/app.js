@@ -51,36 +51,39 @@ function go(i) {
     render();
 }
 function renderNav() {
+    // 兩大功能：各自的分頁，以及切換到另一個功能的按鈕
     const groups = [
         {
-            name: "🏠 首頁",
-            pages: [0]
+            name: "🌿 生態景點探索",
+            pages: [1, 2, 3, 6],
+            switchTo: { label: "🧭 智慧行程與路線規劃 →", page: 7 }
         },
         {
-            name: "🌿 生態探索",
-            pages: [1, 2, 3, 6]
-        },
-        {
-            name: "🧭 智慧旅遊",
-            pages: [7, 5, 8]
+            name: "🧭 智慧行程與路線規劃",
+            pages: [7, 5, 8],
+            switchTo: { label: "🌿 生態景點探索 →", page: 1 }
         }
     ];
-    const current = groups.find(g =>
-        g.pages.includes(page)
-    ) || groups[0];
-    // 上方主選單已移除，只保留同一類別內的分頁切換
+    const current = groups.find(g => g.pages.includes(page));
+    // 首頁不顯示分頁列（上方主選單已移除，改由右上角 🏠 回首頁）
+    if (!current) {
+        $("nav").innerHTML = "";
+        return;
+    }
     $("nav").innerHTML = `
-        ${current.pages.length > 1 ? `
-            <div class="eco-sub-nav">
-                ${current.pages.map(i => `
-                    <button
-                        class="${page === i ? "active" : ""}"
-                        onclick="go(${i})">
-                        ${tabs[i]}
-                    </button>
-                `).join("")}
-            </div>
-        ` : ""}
+        <div class="eco-sub-nav">
+            ${current.pages.map(i => `
+                <button
+                    class="${page === i ? "active" : ""}"
+                    onclick="go(${i})">
+                    ${tabs[i]}
+                </button>
+            `).join("")}
+            <button class="eco-switch-btn"
+                    onclick="go(${current.switchTo.page})">
+                ${current.switchTo.label}
+            </button>
+        </div>
     `;
 }
 function home() {

@@ -2294,3 +2294,25 @@ figure.photo-failed figcaption {
     background: #c0392b;
     color: #fff;
 }
+
+
+/* 分頁列：切換到另一個功能的按鈕 */
+.eco-sub-nav .eco-switch-btn {
+    margin-left: 12px;
+    background: #ffffff;
+    color: #176b58;
+    border: 1px dashed #176b58;
+    font-weight: bold;
+}
+
+.eco-sub-nav .eco-switch-btn:hover {
+    background: #176b58;
+    color: #ffffff;
+}
+
+@media (max-width: 650px) {
+    .eco-sub-nav .eco-switch-btn {
+        margin-left: 0;
+        flex-basis: 100%;
+    }
+}
