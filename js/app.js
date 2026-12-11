@@ -98,7 +98,6 @@ function home() {
                     <button onclick="go(7)">開始自動規劃 →</button>
                     <button onclick="go(1)">探索花東景點</button>
                 </div>
-                <div class="eco-home-tags"><span>智慧行程與路線</span><span>生態探索</span></div>
             </section>
             <div class="eco-theme-grid eco-theme-grid-2" style="margin-top:32px">
                 ${modules.map((m,i)=>`
