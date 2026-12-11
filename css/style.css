@@ -2296,23 +2296,52 @@ figure.photo-failed figcaption {
 }
 
 
-/* 分頁列：切換到另一個功能的按鈕 */
-.eco-sub-nav .eco-switch-btn {
-    margin-left: 12px;
-    background: #ffffff;
-    color: #176b58;
-    border: 1px dashed #176b58;
-    font-weight: bold;
+
+/* =================================
+   分頁列按鍵：統一風格
+================================= */
+
+.eco-sub-nav {
+    align-items: center;
 }
 
+.eco-sub-nav button,
+.eco-sub-nav .eco-switch-btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid #c6dcd0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #176b58;
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 1;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.eco-sub-nav button:hover,
 .eco-sub-nav .eco-switch-btn:hover {
+    background: #d6eee2;
+    color: #176b58;
+    border-color: #176b58;
+}
+
+.eco-sub-nav button.active,
+.eco-sub-nav button.active:hover {
     background: #176b58;
     color: #ffffff;
+    border-color: #176b58;
+}
+
+.eco-sub-nav button:focus-visible {
+    outline: 3px solid #8fc9b3;
+    outline-offset: 2px;
 }
 
 @media (max-width: 650px) {
+    .eco-sub-nav button,
     .eco-sub-nav .eco-switch-btn {
-        margin-left: 0;
-        flex-basis: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
     }
 }
