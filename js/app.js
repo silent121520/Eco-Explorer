@@ -56,12 +56,12 @@ function renderNav() {
         {
             name: "🌿 生態景點探索",
             pages: [1, 2, 3, 6],
-            switchTo: { label: "🧭 智慧行程與路線規劃 →", page: 7 }
+            switchTo: { label: "智慧行程與路線規劃", page: 7 }
         },
         {
             name: "🧭 智慧行程與路線規劃",
             pages: [7, 5, 8],
-            switchTo: { label: "🌿 生態景點探索 →", page: 1 }
+            switchTo: { label: "生態景點探索", page: 1 }
         }
     ];
     const current = groups.find(g => g.pages.includes(page));
