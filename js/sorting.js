@@ -336,7 +336,7 @@ function sortLoadData() {
             numbers.length > 30 ||
             numbers.some(n => !Number.isFinite(n))
         ) {
-            alert("請輸入 2～30 筆有效數字");
+            showToast("請輸入 2～30 筆有效數字");
             return;
         }
         sortLab.data = numbers.map((value, index) => ({
@@ -767,6 +767,8 @@ function sortAddAll() {
     const frame = sortLab.frames[sortLab.step];
     if (!frame || !frame.done) return;
     frame.data.forEach(item => {
-        add(item.id);
+        add(item.id, true);
     });
+    showToast("✓ 已將 " + frame.data.length + " 個景點依排序結果加入行程",
+        "查看行程", () => openCollection("trip"));
 }

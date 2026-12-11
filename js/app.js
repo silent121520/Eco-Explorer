@@ -258,14 +258,41 @@ function toggle(id) {
         render();
     }
 }
-function add(id) {
+// 頁面下方提示訊息（取代瀏覽器跳出視窗，避免被瀏覽器擋掉而看似沒有反應）
+let toastTimer = null;
+function showToast(message, actionLabel, action) {
+    let box = $("ecoToast");
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "ecoToast";
+        box.className = "eco-toast";
+        box.setAttribute("role", "status");
+        box.setAttribute("aria-live", "polite");
+        document.body.appendChild(box);
+    }
+    box.innerHTML = "";
+    const text = document.createElement("span");
+    text.textContent = message;
+    box.appendChild(text);
+    if (actionLabel && action) {
+        const btn = document.createElement("button");
+        btn.textContent = actionLabel;
+        btn.onclick = () => { box.classList.remove("show"); action(); };
+        box.appendChild(btn);
+    }
+    box.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove("show"), 3500);
+}
+function add(id, silent = false) {
     if (!spots[id]) return;
     itinerary.append(id);
     saveItinerary();
     if (page === 5 && !historyStack.length) {
         render();
-    } else {
-        alert("已加入行程：" + spots[id].name);
+    } else if (!silent) {
+        showToast("✓ 已加入行程：" + spots[id].name + "（共 " + itinerary.toArray().length + " 個景點）",
+            "查看行程", () => openCollection("trip"));
     }
 }
 function removeTrip(index) {
@@ -275,14 +302,15 @@ function removeTrip(index) {
 }
 function enqueue(id) {
     queue.push(id);
-    alert("已加入待探索：" + spots[id].name);
+    showToast("✓ 已加入待探索清單：" + spots[id].name + "（共 " + queue.length + " 個）",
+        "查看清單", () => openCollection("queue"));
     if (page === 5 && !historyStack.length) {
         render();
     }
 }
 function dequeue() {
     if (!queue.length) {
-        alert("目前沒有待探索景點");
+        showToast("目前沒有待探索景點");
         return;
     }
     // 取出最早加入的景點
@@ -843,7 +871,7 @@ function drawSvg(order = [], path = []) {
                     e.clientX - startX,
                     e.clientY - startY
                 ) < 5) {
-                    alert(spots[index].name);
+                    showToast(spots[index].name);
                 }
             });
         });
