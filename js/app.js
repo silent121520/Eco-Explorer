@@ -187,9 +187,8 @@ function showDetail(id) {
     main.innerHTML = `
         <button onclick="back()">← 返回上一頁</button>
         <div class="card">
-            <div class="tile-cover">
-                ${icons[s.type] || "🌿"}
-            </div>
+            ${photoFigure(spotPhotos[s.name], s.name, "tile-cover tile-photo detail-photo") ||
+              `<div class="tile-cover">${icons[s.type] || "🌿"}</div>`}
             <h2>${s.name}</h2>
             <span class="tag">
                 ${s.region}｜${s.type}
@@ -1508,9 +1507,8 @@ function renderEcoSpecies() {
         "目前顯示 " + filtered.length + " 筆生物資料";
     grid.innerHTML = filtered.map(s => `
         <article class="eco-species-card">
-            <div class="eco-species-cover">
-                <span>${s.emoji}</span>
-            </div>
+            ${photoFigure(speciesPhotos[s.name], s.name, "eco-species-cover eco-species-photo") ||
+              `<div class="eco-species-cover"><span>${s.emoji}</span></div>`}
             <div class="eco-species-content">
                 <span class="eco-tag">
                     ${s.category}
@@ -1762,9 +1760,8 @@ function renderTripMap() {
 function card(s) {
     return `
         <div class="card tile">
-            <div class="tile-cover">
-                🌿
-            </div>
+            ${photoFigure(spotPhotos[s.name], s.name, "tile-cover tile-photo") ||
+              '<div class="tile-cover">🌿</div>'}
             <div class="inside">
                 <h3>${s.name}</h3>
                 <span class="tag">

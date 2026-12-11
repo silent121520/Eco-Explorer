@@ -2022,3 +2022,70 @@ summary {
     white-space: pre-line !important;
     line-height: 1.8 !important;
 }
+
+
+/* =================================
+   景點與生物照片
+================================= */
+
+figure.tile-photo,
+figure.eco-species-photo {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    display: block;
+}
+
+figure.tile-photo img,
+figure.eco-species-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+figure.detail-photo {
+    height: 320px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+figure.tile-photo figcaption,
+figure.eco-species-photo figcaption {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-width: 100%;
+    padding: 3px 8px;
+    background: rgba(0, 0, 0, 0.5);
+    border-top-left-radius: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+figure.tile-photo figcaption a,
+figure.eco-species-photo figcaption a {
+    color: #fff;
+    text-decoration: none;
+}
+
+figure.tile-photo figcaption a:hover,
+figure.eco-species-photo figcaption a:hover {
+    text-decoration: underline;
+}
+
+/* 照片載入失敗時，保留原本的漸層底色 */
+figure.photo-failed img,
+figure.photo-failed figcaption {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    figure.detail-photo {
+        height: 220px;
+    }
+}
