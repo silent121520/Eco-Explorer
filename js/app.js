@@ -8,7 +8,7 @@ const tabs = [
     "智慧路線規劃",
     "旅遊管理中心",
     "生態闖關",
-    "智慧行程規劃",
+    "智慧行程與路線規劃",
     "景點排序實驗室"
 ];
 let page = 0;
@@ -51,13 +51,19 @@ function go(i) {
     render();
 }
 function renderNav() {
-    // 主線流程：① 自動規劃 → ② 行程排序 → ③ 路線規劃
     const groups = [
-        { name: "🏠 首頁", pages: [0] },
-        { name: "① 自動規劃", pages: [7] },
-        { name: "② 行程排序", pages: [5, 8] },
-        { name: "③ 路線規劃", pages: [4, 2] },
-        { name: "＋ 延伸功能", pages: [1, 3, 6], extra: true }
+        {
+            name: "🏠 首頁",
+            pages: [0]
+        },
+        {
+            name: "🌿 生態探索",
+            pages: [1, 2, 3, 6]
+        },
+        {
+            name: "🧭 智慧旅遊",
+            pages: [7, 5, 8]
+        }
     ];
     const current = groups.find(g =>
         g.pages.includes(page)
@@ -66,8 +72,9 @@ function renderNav() {
         <div class="eco-main-nav">
             ${groups.map(g => `
                 <button
-                    class="eco-nav-btn ${g.extra ? "eco-nav-extra" : ""} ${g === current ? "active" : ""}"
-                    onclick="${g.action || `go(${g.pages[0]})`}">
+                    class="eco-nav-btn
+                    ${g === current ? "active" : ""}"
+                    onclick="go(${g.pages[0]})">
                     ${g.name}
                 </button>
             `).join("")}
@@ -86,48 +93,44 @@ function renderNav() {
     `;
 }
 function home() {
-    // 四個步驟組成一條完整的自動化流程
-    const steps = [
-        {icon:"🔍", title:"自動規劃", en:"PLAN", problem:"景點資訊分散，找景點、挑景點很耗時。", solution:"輸入地區與偏好，系統自動篩選景點並產生行程。", ds:["Hash Map","Binary Search"], action:"go(7)"},
-        {icon:"📋", title:"行程排序", en:"ORDER", problem:"景點順序靠人工調整，容易走回頭路。", solution:"依方向或距離自動排序，行程可隨時新增、刪除。", ds:["Linked List","Merge / Quick Sort"], action:"go(5)"},
-        {icon:"🗺️", title:"路線規劃", en:"ROUTE", problem:"景點之間怎麼走最短，不易判斷。", solution:"在景點路網上計算最短路徑，並比較不同演算法。", ds:["Graph","Dijkstra","BFS"], action:"go(4)"}
-    ];
-    const extras = [
-        [1,"🌿 景點探索"],[2,"🗺️ 互動地圖"],[3,"📖 生物圖鑑"],[6,"🏆 生態闖關"]
+    const modules = [
+        {title:"智慧行程與路線規劃", cover:"travel", icon:"🧭", en:"SMART TRAVEL", problem:"景點資訊分散、移動路線不易安排，人工排行程耗時。", solution:"依需求推薦景點、自動排序，並以 Dijkstra 規劃整趟行程路線。", links:[[7,"行程與路線規劃"],[5,"旅遊管理中心"],[8,"景點排序實驗室"]]},
+        {title:"生態景點探索", cover:"nature", icon:"🌿", en:"ECO EXPLORE", problem:"景點與生態資料分散，不易查找比較。", solution:"依地區、類型篩選景點，並在地圖上查看位置。", links:[[1,"景點探索"],[2,"互動地圖"],[3,"生物圖鑑"],[6,"生態闖關"]]}
     ];
     main.innerHTML = `
         <div class="eco-home">
             <section class="eco-home-hero">
-                <div class="eco-home-eyebrow">東部產業自動化 / 花東生態觀光</div>
-                <h1>花東旅遊行程<br>自動化平台</h1>
-                <p>花東景點分散、交通選擇少，人工安排行程既耗時又容易繞路。本平台把「找景點 → 排行程 → 規劃路線」整合成一條自動化流程，以資料結構與演算法取代人工安排。</p>
+                <div class="eco-home-eyebrow">ECO EXPLORER / EAST TAIWAN</div>
+                <h1>花東生態觀光<br>智慧自動化平台</h1>
+                <p>整合花東景點與環境資訊，運用資料結構與演算法，自動規劃旅遊行程及搜尋路線。</p>
                 <div class="eco-home-actions">
-                    <button onclick="go(7)">從 ① 開始體驗 →</button>
+                    <button onclick="go(7)">開始自動規劃 →</button>
+                    <button onclick="go(1)">探索花東景點</button>
                 </div>
+                <div class="eco-home-tags"><span>智慧行程與路線</span><span>生態探索</span></div>
             </section>
             <div class="eco-section-title">
-                <small>AUTOMATION WORKFLOW</small>
-                <h2>三步驟自動化流程</h2>
-                <p>每一步解決一個產業問題，前一步的結果就是下一步的輸入。</p>
+                <small>SMART TOURISM AUTOMATION</small>
+                <h2>兩大核心功能</h2>
+                <p>從產業問題出發，透過互動程式展示改善方案。</p>
             </div>
-            <div class="eco-flow">
-                ${steps.map((st,i)=>`
-                    <article class="eco-flow-card">
-                        <div class="eco-flow-head">
-                            <span class="eco-flow-no">${i+1}</span>
-                            <div><small>STEP ${i+1} / ${st.en}</small><h3>${st.icon} ${st.title}</h3></div>
+            <div class="eco-theme-grid eco-theme-grid-2">
+                ${modules.map((m,i)=>`
+                    <article class="eco-theme-card">
+                        <div class="eco-theme-cover eco-cover-${m.cover}"><span>0${i+1} / ${m.en}</span><div>${m.icon}</div></div>
+                        <div class="eco-theme-body">
+                            <h2>${m.title}</h2>
+                            <p><strong>問題：</strong>${m.problem}</p>
+                            <p><strong>改善：</strong>${m.solution}</p>
+                            <div class="eco-theme-links">${m.links.map(([id,label])=>`<button onclick="go(${id})">${label}</button>`).join("")}</div>
+                            <button class="eco-theme-enter" onclick="go(${m.links[0][0]})">開始使用 →</button>
                         </div>
-                        <p><strong>問題</strong>${st.problem}</p>
-                        <p><strong>改善</strong>${st.solution}</p>
-                        <div class="eco-flow-ds">${st.ds.map(d=>`<span>${d}</span>`).join("")}</div>
-                        <button onclick="${st.action}">進入 →</button>
                     </article>
-                `).join('<div class="eco-flow-arrow" aria-hidden="true">→</div>')}
+                `).join("")}
             </div>
-            <div class="eco-extra">
-                <span>延伸功能</span>
-                ${extras.map(([id,label])=>`<button onclick="go(${id})">${label}</button>`).join("")}
-            </div>
+            <div class="eco-section-title"><small>FEATURED DESTINATIONS</small><h2>精選探索景點</h2></div>
+            <div class="grid">${[1,6,16,17,20,29].filter(i=>spots[i]).map(i=>card(spots[i])).join("")}</div>
+            <div class="eco-home-more"><button onclick="go(1)">查看所有探索景點 →</button></div>
             <p class="eco-home-notice">本平台為東部產業自動化課程專題。路線採教學路網，距離為近似直線距離，不作為實際導航依據。</p>
         </div>
     `;
@@ -319,61 +322,6 @@ function resetQueue() {
 // ========================
 // 路線演算法頁面
 // ========================
-function routePage() {
-    main.innerHTML = `
-        <h2>🧭 智慧路線規劃</h2>
-        <p>選擇出發景點、目的地及規劃目標，系統將自動搜尋教學路網中的路徑。</p>
-        <div class="card">
-            <h3>選擇起點與終點</h3>
-            <div class="tools">
-                起點
-                <select id="a">${spotOptions(1)}</select>
-                終點
-                <select id="b">${spotOptions(16)}</select>
-            </div>
-            <div class="tools">
-                <label for="alg">規劃目標</label>
-                <select id="alg" onchange="routeGoalChanged()">
-                    <option value="Dijkstra">總距離最短（Dijkstra）</option>
-                    <option value="BFS">轉接次數最少（BFS）</option>
-                    <option value="DFS">深入探索連接關係（DFS）</option>
-                </select>
-                <select id="speed">
-                    <option value="500">慢速展示</option>
-                    <option value="180" selected>一般速度</option>
-                    <option value="30">快速展示</option>
-                </select>
-                <button onclick="run()">自動規劃路線</button>
-                <button onclick="compareRoutes()">
-                    比較三種規劃結果
-                </button>
-                <button onclick="stopRun()">停止</button>
-            </div>
-            <p id="routeGoalNote" class="muted">${routeGoalText("Dijkstra")}</p>
-        </div>
-        <div class="card">
-            <div id="graph"></div>
-            <p>
-                🟢 未拜訪節點
-                🟠 已拜訪節點
-                紅線：搜尋結果
-            </p>
-        </div>
-        <div class="result" id="out">請設定起點、終點與規劃目標，再按下自動規劃路線</div>
-        <div id="comparison"></div>
-        <div class="card">
-            <h3>演算法說明</h3>
-            <p>Dijkstra：尋找權重總和最小的路徑。</p>
-            <p>BFS：使用 Queue，尋找邊數最少的路徑。</p>
-            <p>DFS：使用 Stack，優先深入探索節點。</p>
-            <small class="muted">
-                距離為教學圖形的直線距離權重，
-                不是實際道路距離。
-            </small>
-        </div>
-    `;
-    draw([], []);
-}
 function routeGoalText(algorithm) {
     return {
         Dijkstra: "推薦：在目前教學路網中找出總權重最小的路徑。",
@@ -385,8 +333,7 @@ function routeGoalChanged() {
     token++;
     $("routeGoalNote").textContent = routeGoalText($("alg").value);
     $("comparison").innerHTML = "";
-    $("out").textContent = "規劃目標已更新，請重新規劃路線。";
-    draw([], []);
+    showTripRoute($("alg").value);
 }
 // ========================
 // Graph 視覺化
@@ -930,7 +877,7 @@ function collection() {
         ` : collectionView === "trip" ? `
 <div class="card eco-trip">
     <h2>🧭 我的旅遊行程</h2>
-    <p>調整景點順序，系統會自動更新距離與地圖。<button onclick="go(7)">自動規劃新行程</button></p>
+    <p>調整景點順序，系統會自動更新距離與地圖。<button onclick="go(7)">自動規劃新行程</button> <button onclick="planMyTripRoute()">規劃此行程路線 →</button></p>
     <div class="eco-trip-stats">
         <div>
             <span>行程景點</span>
@@ -1199,23 +1146,195 @@ function buildAutoPlan(data, region, type, count, direction) {
 function plannerPage() {
     autoPlanIds = [];
     main.innerHTML = `<section class="eco-trip">
-        <div class="card"><h2>🧭 智慧行程自動規劃</h2><p>選擇旅遊需求，系統自動篩選景點並安排順序。</p>
+        <div class="card"><h2>🧭 智慧行程與路線規劃</h2><p>選擇旅遊需求，系統自動篩選景點、安排順序，並在景點路網上規劃整趟行程的路線。</p>
+        <h3>STEP 1　設定旅遊需求</h3>
         <div class="grid">
         <label>旅遊地區<select id="apRegion">${opts(['全部', ...new Set(spots.map(s=>s.region))])}</select></label>
         <label>生態偏好<select id="apType">${opts(['全部', ...new Set(spots.map(s=>s.type))])}</select></label>
         <label>最多景點數<select id="apCount">${opts(['2','3','4','5','6','8','10'],'4')}</select></label>
         <label>旅遊方向<select id="apDirection"><option value="south">北到南</option><option value="north">南到北</option></select></label>
-        </div><div class="tools"><button onclick="generateAutoPlan()">自動產生行程</button></div></div>
-        <div class="card" id="apResult">請先設定旅遊需求。</div>
-        <div class="card"><h3>🔍 景點搜尋效率挑戰</h3><p>選擇同一個景點，比較三種搜尋方式。</p><select id="apSearch">${spotOptions()}</select><button onclick="autoSearchCompare()">開始比較</button><div id="apSearchResult"></div></div>
-        <details class="card"><summary>系統使用的資料結構與演算法</summary><p>階層式條件樹：依地區及生態類型取得候選景點。Insertion Sort：依緯度排序。Hash Map：依景點名稱快速查詢。Set：合併行程時去除重複景點。Linked List：儲存正式行程。</p></details>
+        </div><div class="tools"><button onclick="generateAutoPlan()">自動產生行程與路線</button></div></div>
+        <div class="card" id="apResult"><h3>STEP 2　自動規劃結果</h3><p>請先設定旅遊需求。</p></div>
+        <div class="card">
+            <h3>STEP 3　行程路線規劃</h3>
+            <p>依行程順序，逐段計算相鄰兩個景點之間的路徑，再串成整趟路線。</p>
+            <div class="tools">
+                <label for="trSource">路線來源</label>
+                <select id="trSource" onchange="tripSourceChanged()">
+                    <option value="plan">本次自動規劃結果</option>
+                    <option value="trip">我的行程（旅遊管理中心）</option>
+                </select>
+                <label for="alg">規劃目標</label>
+                <select id="alg" onchange="routeGoalChanged()">
+                    <option value="Dijkstra">總距離最短（Dijkstra）</option>
+                    <option value="BFS">轉接次數最少（BFS）</option>
+                    <option value="DFS">深入探索連接關係（DFS）</option>
+                </select>
+                <select id="speed">
+                    <option value="300">慢速展示</option>
+                    <option value="120" selected>一般速度</option>
+                    <option value="25">快速展示</option>
+                </select>
+            </div>
+            <div class="tools">
+                <button onclick="runTripRoute()">▶ 動畫展示行程路線</button>
+                <button onclick="compareTripRoutes()">比較三種規劃結果</button>
+                <button onclick="stopRun()">停止</button>
+            </div>
+            <p id="routeGoalNote" class="muted">${routeGoalText("Dijkstra")}</p>
+        </div>
+        <div class="card"><div id="graph"></div></div>
+        <div class="result" id="out">產生行程後，系統會自動規劃路線並顯示在路網圖上。</div>
+        <div id="comparison"></div>
+        <details class="card">
+            <summary>自訂起點與終點路線搜尋</summary>
+            <p>不經過行程，直接查詢任兩個景點之間的路徑（使用上方的規劃目標與速度）。</p>
+            <div class="tools">
+                起點 <select id="a">${spotOptions(1)}</select>
+                終點 <select id="b">${spotOptions(16)}</select>
+                <button onclick="run()">搜尋路線</button>
+                <button onclick="compareRoutes()">比較三種演算法</button>
+            </div>
+        </details>
+        <details class="card"><summary>系統使用的資料結構與演算法</summary>
+            <p>階層式條件樹：依地區及生態類型取得候選景點。Insertion Sort：依緯度排序。Set：合併行程時去除重複景點。Linked List：儲存正式行程。</p>
+            <p>Graph（鄰接串列）：景點路網。Dijkstra：尋找權重總和最小的路徑。BFS：使用 Queue，尋找邊數最少的路徑。DFS：使用 Stack，優先深入探索節點。</p>
+            <small class="muted">距離為教學路網的直線距離權重，不是實際道路距離。</small>
+        </details>
     </section>`;
+    draw([], []);
+}
+// ========================
+// 行程路線整合：逐段規劃
+// ========================
+function tripRouteIds() {
+    const source = $("trSource") ? $("trSource").value : "plan";
+    return source === "trip" ? itinerary.toArray() : autoPlanIds;
+}
+function tripSourceChanged() {
+    token++;
+    $("comparison").innerHTML = "";
+    showTripRoute($("alg").value);
+}
+// 將行程中相鄰景點逐段搜尋，再串成整趟路線
+function planTripRoute(ids, algorithm) {
+    const legs = [];
+    const order = [];
+    const path = [];
+    let total = 0;
+    let visited = 0;
+    let edgeCount = 0;
+    let ok = true;
+    for (let i = 1; i < ids.length; i++) {
+        const r = solve(ids[i - 1], ids[i], algorithm);
+        legs.push({ from: ids[i - 1], to: ids[i], r });
+        r.order.forEach(id => order.includes(id) || order.push(id));
+        if (!r.path.length) { ok = false; continue; }
+        path.push(...(path.length ? r.path.slice(1) : r.path));
+        total += r.distance;
+        visited += r.visited;
+        edgeCount += r.edges;
+    }
+    return { legs, order, path, distance: total, visited, edges: edgeCount, ok };
+}
+function tripRouteText(algorithm, plan) {
+    return "演算法：" + algorithm +
+        "\n規劃目標：" + routeGoalText(algorithm) +
+        "\n行程景點：" + (plan.legs.length + 1) + " 個（" + plan.legs.length + " 段）" +
+        "\n總模擬距離：" + plan.distance.toFixed(1) + " km" +
+        "\n景點間連線數：" + plan.edges +
+        "\n累計拜訪節點：" + plan.visited +
+        "\n\n各段路線：\n" +
+        plan.legs.map((leg, i) =>
+            "第 " + (i + 1) + " 段　" + spots[leg.from].name + " → " + spots[leg.to].name +
+            "（" + (leg.r.path.length ? leg.r.distance.toFixed(1) + " km" : "無法到達") + "）\n　" +
+            (leg.r.path.map(id => spots[id].name).join(" → ") || "無可通行路徑")
+        ).join("\n");
+}
+function noTripMessage() {
+    return $("trSource").value === "trip"
+        ? "我的行程至少需要 2 個景點，請先到旅遊管理中心加入景點。"
+        : "請先在 STEP 1 產生至少 2 個景點的行程。";
+}
+function showTripRoute(algorithm) {
+    token++;
+    const ids = tripRouteIds();
+    if (ids.length < 2) {
+        draw([], []);
+        $("out").textContent = noTripMessage();
+        return;
+    }
+    const plan = planTripRoute(ids, algorithm);
+    draw(plan.order, plan.path);
+    $("out").textContent = tripRouteText(algorithm, plan);
+}
+async function runTripRoute() {
+    const currentToken = ++token;
+    const ids = tripRouteIds();
+    const algorithm = $("alg").value;
+    const speed = Number($("speed").value);
+    $("comparison").innerHTML = "";
+    if (ids.length < 2) {
+        $("out").textContent = noTripMessage();
+        return;
+    }
+    const plan = planTripRoute(ids, algorithm);
+    const seen = [];
+    const done = [];
+    for (let i = 0; i < plan.legs.length; i++) {
+        const leg = plan.legs[i];
+        for (const id of leg.r.order) {
+            if (currentToken !== token) return;
+            if (!seen.includes(id)) seen.push(id);
+            draw(seen, done);
+            $("out").textContent =
+                algorithm + "　規劃第 " + (i + 1) + " / " + plan.legs.length + " 段：" +
+                spots[leg.from].name + " → " + spots[leg.to].name +
+                "\n目前拜訪：" + spots[id].name;
+            await new Promise(resolve => setTimeout(resolve, speed));
+        }
+        done.push(...(done.length ? leg.r.path.slice(1) : leg.r.path));
+        draw(seen, done);
+    }
+    if (currentToken !== token) return;
+    draw(plan.order, plan.path);
+    $("out").textContent = "規劃完成\n" + tripRouteText(algorithm, plan);
+}
+function compareTripRoutes() {
+    token++;
+    const ids = tripRouteIds();
+    if (ids.length < 2) {
+        $("out").textContent = noTripMessage();
+        return;
+    }
+    $("comparison").innerHTML = `
+        <h2>整趟行程：三種演算法比較</h2>
+        <div class="grid">
+            ${["Dijkstra", "BFS", "DFS"].map(alg => {
+                const r = planTripRoute(ids, alg);
+                return `
+                    <div class="card">
+                        <h3>${alg}</h3>
+                        <p>${routeGoalText(alg)}</p>
+                        <p>總模擬距離：<strong>${r.distance.toFixed(1)} km</strong></p>
+                        <p>景點間連線數：${r.edges}</p>
+                        <p>累計拜訪節點：${r.visited}</p>
+                        <button onclick="showTripRoute('${alg}')">顯示此路線</button>
+                    </div>
+                `;
+            }).join("")}
+        </div>
+    `;
+    $("out").textContent = "整趟行程三種演算法比較完成";
 }
 function generateAutoPlan() {
     const selected = buildAutoPlan(spots, $('apRegion').value, $('apType').value, Number($('apCount').value), $('apDirection').value);
     autoPlanIds = selected.map(s=>s.id);
     const km = selected.reduce((sum,s,i)=>sum+(i?distance(selected[i-1],s):0),0);
-    $('apResult').innerHTML = selected.length ? `<h3>自動規劃結果</h3><div class="grid"><div class="stat"><h2>${selected.length}</h2>推薦景點</div><div class="stat"><h2>${km.toFixed(1)} km</h2>累計直線距離</div></div>${selected.map((s,i)=>`<div class="eco-trip-row"><strong>${i+1}. ${s.name}</strong><div>${s.region}｜${s.type}<br>${s.description}</div></div>`).join('')}<p>排序與距離為近似直線距離，不是實際道路導航。</p><div class="tools"><button onclick="saveAutoPlan(false)">合併至我的行程</button><button onclick="saveAutoPlan(true)">取代原有行程</button></div>` : '<p>沒有符合條件的景點，請調整需求。</p>';
+    $('apResult').innerHTML = selected.length ? `<h3>STEP 2　自動規劃結果</h3><div class="grid"><div class="stat"><h2>${selected.length}</h2>推薦景點</div><div class="stat"><h2>${km.toFixed(1)} km</h2>累計直線距離</div></div>${selected.map((s,i)=>`<div class="eco-trip-row"><strong>${i+1}. ${s.name}</strong><div>${s.region}｜${s.type}<br>${s.description}</div></div>`).join('')}<p>累計距離為景點間直線距離；STEP 3 會依路網計算實際經過的路線。</p><div class="tools"><button onclick="saveAutoPlan(false)">合併至我的行程</button><button onclick="saveAutoPlan(true)">取代原有行程</button></div>` : '<h3>STEP 2　自動規劃結果</h3><p>沒有符合條件的景點，請調整需求。</p>';
+    if ($("trSource")) $("trSource").value = "plan";
+    if ($("comparison")) $("comparison").innerHTML = "";
+    showTripRoute($("alg") ? $("alg").value : "Dijkstra");
 }
 function saveAutoPlan(replace) {
     if (!autoPlanIds.length) return;
@@ -1224,38 +1343,11 @@ function saveAutoPlan(replace) {
     rebuildItinerary(ids);
     openCollection("trip");
 }
-function autoSearchCompare() {
-    const key = spots[Number($('apSearch').value)].name;
-    const results = [['Linear Search',linearSearch(key),'比較次數'],['Binary Search',binarySearch(key),'比較次數'],['Hash Map',hashSearch(key),'查詢呼叫次數']];
-    $('apSearchResult').innerHTML = results.map(([name,r,unit])=>`<p><strong>${name}</strong>：${r.result?r.result.name:'找不到'}｜${unit} ${r.steps.length}</p><div class="bar-track"><div class="bar" style="width:${Math.min(100,r.steps.length/spots.length*100)}%"></div></div>`).join('')+'<small>Binary Search 需要預先排序；Map 呼叫次數與比較次數不是相同的成本指標。</small>';
-}
-
-function search(kind) {
-    const key = $("key").value.trim();
-    if (!key) {
-        $("found").textContent = "請先輸入完整景點名稱";
-        return;
-    }
-    const r =
-        kind === "linear" ? linearSearch(key) :
-        kind === "binary" ? binarySearch(key) :
-                            hashSearch(key);
-    const complexity =
-        kind === "linear" ? "O(n)" :
-        kind === "binary" ? "O(log n)，不含預先排序" :
-        "一般雜湊表平均 O(1) 的概念";
-    $("found").textContent =
-        "搜尋結果：" +
-        (r.result
-            ? r.result.name + "｜" + r.result.region +
-              "｜" + r.result.type
-            : "找不到景點") +
-        "\n" +
-        (kind === "hash" ? "Map 呼叫次數：" : "比較次數：") +
-        r.steps.length +
-        "\n時間複雜度：" + complexity +
-        "\n\n搜尋過程：\n" +
-        r.steps.join(" → ");
+function planMyTripRoute() {
+    go(7);
+    $("trSource").value = "trip";
+    showTripRoute($("alg").value);
+    $("graph").scrollIntoView({ behavior: "smooth" });
 }
 // ========================
 // 網站主要控制
@@ -1278,7 +1370,9 @@ function render() {
     ecoGuide();
     break;
         case 4:
-            routePage();
+            page = 7;
+            renderNav();
+            plannerPage();
             break;
         case 5:
             collection();

@@ -38,11 +38,6 @@ function saveFavorites() {
     saveEcoIds("ecoFav", [...fav]);
 }
 
-// Hash Map：景點名稱搜尋
-const hash = new Map(
-    spots.map(s => [s.name, s])
-);
-
 // Linked List 節點
 class ListNode {
     constructor(id) {
