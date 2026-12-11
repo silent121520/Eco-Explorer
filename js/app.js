@@ -1294,6 +1294,11 @@ function plannerPage() {
                 <button onclick="compareRoutes()">比較三種演算法</button>
             </div>
         </details>
+        <div class="card">
+            <p>階層式條件樹：依地區及生態類型取得候選景點。Insertion Sort：依緯度排序。Set：合併行程時去除重複景點。Linked List：儲存正式行程。</p>
+            <p>Graph（鄰接串列）：景點路網。Dijkstra：尋找權重總和最小的路徑。BFS：使用 Queue，尋找邊數最少的路徑。DFS：使用 Stack，優先深入探索節點。</p>
+            <small class="muted">距離為教學路網的直線距離權重，不是實際道路距離。</small>
+        </div>
     </section>`;
     draw([], []);
 }
