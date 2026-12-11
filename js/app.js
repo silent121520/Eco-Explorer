@@ -100,12 +100,7 @@ function home() {
                 </div>
                 <div class="eco-home-tags"><span>智慧行程與路線</span><span>生態探索</span></div>
             </section>
-            <div class="eco-section-title">
-                <small>SMART TOURISM AUTOMATION</small>
-                <h2>兩大核心功能</h2>
-                <p>從產業問題出發，透過互動程式展示改善方案。</p>
-            </div>
-            <div class="eco-theme-grid eco-theme-grid-2">
+            <div class="eco-theme-grid eco-theme-grid-2" style="margin-top:32px">
                 ${modules.map((m,i)=>`
                     <article class="eco-theme-card">
                         <div class="eco-theme-cover eco-cover-${m.cover}"><span>0${i+1} / ${m.en}</span><div>${m.icon}</div></div>
