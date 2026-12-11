@@ -337,7 +337,106 @@ function routeGoalChanged() {
 // ========================
 // Graph 視覺化
 // ========================
+// ========================
+// 路網地圖：在台灣地圖上顯示景點路網與搜尋過程
+// ========================
+let routeMap = null;
+let routeLayers = null;
+let routeShowNames = false;
+function destroyRouteMap() {
+    if (routeMap) routeMap.remove();
+    routeMap = null;
+    routeLayers = null;
+}
 function draw(order = [], path = []) {
+    const box = $("graph");
+    if (!box || !spots.length) return;
+    // 地圖套件未載入時，改用原本的節點示意圖
+    if (!window.L) return drawSvg(order, path);
+    if (routeMap && !document.getElementById("routeMap")) destroyRouteMap();
+    if (!routeMap) buildRouteMap(box);
+    updateRouteMap(order, path);
+}
+function buildRouteMap(box) {
+    box.innerHTML = `
+        <div class="tools">
+            <button id="routeFitAll">⛶ 完整路網</button>
+            <button id="routeFitPath">🔍 聚焦路線</button>
+            <button id="routeToggleNames">顯示全部名稱</button>
+        </div>
+        <div id="routeMap"></div>
+        <div class="route-map-legend">
+            <span><i style="background:#176b58"></i>未探索節點</span>
+            <span><i style="background:#e49a46"></i>已探索節點</span>
+            <span><i style="background:#e74c3c"></i>結果路徑節點</span>
+            <span><b style="border-top:4px solid #e74c3c"></b>結果路徑</span>
+            <span><b style="border-top:2px dashed #5f8f7d"></b>教學路網連線</span>
+        </div>
+        <p class="muted" style="text-align:center">
+            滾輪或雙指縮放、拖曳移動，滑鼠移到節點可查看名稱。<br>
+            路網連線為景點間的直線示意，非實際道路導航。
+        </p>
+    `;
+    routeMap = L.map("routeMap", { minZoom: 6, maxZoom: 16, scrollWheelZoom: true });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(routeMap);
+    const latlng = id => [spots[id].lat, spots[id].lon];
+    // 教學路網的邊（Graph edges）
+    edges.forEach(([a, b]) => {
+        L.polyline([latlng(a), latlng(b)], {
+            color: "#5f8f7d", weight: 2, opacity: 0.6, dashArray: "5 6", interactive: false
+        }).addTo(routeMap);
+    });
+    const pathLine = L.polyline([], {
+        color: "#e74c3c", weight: 5, opacity: 0.9, lineCap: "round"
+    }).addTo(routeMap);
+    // 景點節點
+    const markers = spots.map(s => L.circleMarker([s.lat, s.lon], {
+        radius: 7, color: "#ffffff", weight: 2, fillColor: "#176b58", fillOpacity: 1
+    }).addTo(routeMap));
+    routeLayers = { pathLine, markers, path: [] };
+    const allBounds = L.latLngBounds(spots.map(s => [s.lat, s.lon]));
+    routeMap.fitBounds(allBounds, { padding: [30, 30] });
+    $("routeFitAll").onclick = () => routeMap.fitBounds(allBounds, { padding: [30, 30] });
+    $("routeFitPath").onclick = () => {
+        const p = routeLayers.path;
+        if (p.length > 1) routeMap.fitBounds(L.latLngBounds(p.map(latlng)), { padding: [50, 50] });
+    };
+    $("routeToggleNames").onclick = () => {
+        routeShowNames = !routeShowNames;
+        $("routeToggleNames").textContent = routeShowNames ? "只顯示路線名稱" : "顯示全部名稱";
+        updateRouteMap(routeLayers.order || [], routeLayers.path);
+    };
+    setTimeout(() => routeMap && routeMap.invalidateSize(), 200);
+}
+function updateRouteMap(order, path) {
+    if (!routeLayers) return;
+    routeLayers.order = order;
+    routeLayers.path = path;
+    const visited = new Set(order);
+    const inPath = new Set(path);
+    routeLayers.markers.forEach((m, id) => {
+        const onPath = inPath.has(id);
+        m.setStyle({
+            fillColor: onPath ? "#e74c3c" : visited.has(id) ? "#e49a46" : "#176b58",
+            radius: onPath ? 9 : 7
+        });
+        // 路徑上的景點固定顯示名稱，其他景點滑鼠移入時顯示
+        const label = routeShowNames || onPath;
+        if (m._ecoLabel !== label) {
+            m.unbindTooltip();
+            m.bindTooltip(spots[id].name, {
+                permanent: label, direction: "right", offset: [8, 0], className: "route-label"
+            });
+            m._ecoLabel = label;
+        }
+        if (onPath) m.bringToFront();
+    });
+    routeLayers.pathLine.setLatLngs(path.map(id => [spots[id].lat, spots[id].lon]));
+}
+function drawSvg(order = [], path = []) {
     const graph = $("graph");
     if (!graph || !spots.length) return;
     // =========================
@@ -1353,6 +1452,7 @@ function planMyTripRoute() {
 // ========================
 function render() {
     destroyTripMap();
+    destroyRouteMap();
     sortPause();
     renderNav();
     switch (page) {
