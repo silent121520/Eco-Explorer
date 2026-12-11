@@ -789,17 +789,6 @@ function draw(order = [], path = []) {
                         stroke="white"
                         stroke-width="2"
                     />
-                    <text
-                        x="${x}"
-                        y="${y + 4}"
-                        text-anchor="middle"
-                        font-size="11"
-                        font-weight="bold"
-                        fill="white"
-                        pointer-events="none"
-                    >
-                        ${index + 1}
-                    </text>
                     <!-- 景點名稱 -->
                     <g class="route-name">
                         <rect
