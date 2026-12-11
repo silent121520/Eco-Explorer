@@ -1,8 +1,11 @@
 // 景點與生物照片
 // 來源：維基共享資源（Wikimedia Commons），依各照片授權標示作者與授權。
+// 富山漁業資源保育區照片引用自台東觀光旅遊網（臺東縣政府觀光發展處），
+// 依該網站「網站資料開放宣告」於教學目的合理範圍內引用並註明出處。
 // 格式：名稱: [圖片網址, 原始檔案頁面, 作者, 授權]
 
 const spotPhotos = {
+    "富山漁業資源保育區": ["https://tour.taitung.gov.tw/image/57262/1024x768", "https://tour.taitung.gov.tw/zh-tw/attraction/details/282", "台東觀光旅遊網（臺東縣政府觀光發展處）", "教學引用"],
     "台東森林公園": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Taitung_Forest_Park_01.jpg/960px-Taitung_Forest_Park_01.jpg", "https://commons.wikimedia.org/wiki/File:Taitung_Forest_Park_01.jpg", "Joe Wu", "CC BY 2.0"],
     "鯉魚潭": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Taiwan_2009_HuaLien_Carp_Lake_FRD_5321.jpg/960px-Taiwan_2009_HuaLien_Carp_Lake_FRD_5321.jpg", "https://commons.wikimedia.org/wiki/File:Taiwan_2009_HuaLien_Carp_Lake_FRD_5321.jpg", "Fred Hsu", "CC BY-SA 3.0"],
     "七星潭": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Taiwan_2009_HuaLien_City_CiSingTan_Bay_FRD_8343.jpg/960px-Taiwan_2009_HuaLien_City_CiSingTan_Bay_FRD_8343.jpg", "https://commons.wikimedia.org/wiki/File:Taiwan_2009_HuaLien_City_CiSingTan_Bay_FRD_8343.jpg", "Fred Hsu", "CC BY-SA 3.0"],
